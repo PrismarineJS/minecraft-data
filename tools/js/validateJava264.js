@@ -58,4 +58,3 @@ for (const [file, registry] of [['biomes', 'worldgen/biome'], ['enchantments', '
   for (const row of rows) assert.equal(entries[row.id].key, 'minecraft:' + row.name)
 }
 console.log('Verified ' + stateCount + ' block states and ' + Object.keys(registries).length + ' static registries.')
-
