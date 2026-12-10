@@ -2,6 +2,7 @@
   "types": {
     "varint": "native",
     "varlong": "native",
+    "nullableVarInt": "native",
     "optvarint": "varint",
     "pstring": "native",
     "buffer": "native",
@@ -330,37 +331,7 @@
                 ],
                 "custom_name": "anonymousNbt",
                 "minimum_attack_charge": "f32",
-                "damage_type": [
-                  "container",
-                  [
-                    {
-                      "name": "hasHolder",
-                      "type": "bool"
-                    },
-                    {
-                      "name": "damageType",
-                      "type": [
-                        "switch",
-                        {
-                          "compareTo": "hasHolder",
-                          "fields": {
-                            "true": [
-                              "registryEntryHolder",
-                              {
-                                "baseName": "damageTypeId",
-                                "otherwise": {
-                                  "name": "data",
-                                  "type": "DamageTypeData"
-                                }
-                              }
-                            ],
-                            "false": "string"
-                          }
-                        }
-                      ]
-                    }
-                  ]
-                ],
+                "damage_type": "varint",
                 "item_name": "anonymousNbt",
                 "item_model": "string",
                 "lore": [
@@ -521,7 +492,8 @@
                                     "compareTo": "type",
                                     "fields": {
                                       "override": "anonymousNbt"
-                                    }
+                                    },
+                                    "default": "void"
                                   }
                                 ]
                               }
@@ -581,6 +553,10 @@
                   "container",
                   [
                     {
+                      "name": "splitLines",
+                      "type": "bool"
+                    },
+                    {
                       "name": "hideTooltip",
                       "type": "bool"
                     },
@@ -636,19 +612,23 @@
                             "2": "drink",
                             "3": "block",
                             "4": "bow",
-                            "5": "spear",
+                            "5": "trident",
                             "6": "crossbow",
                             "7": "spyglass",
                             "8": "toot_horn",
                             "9": "brush",
-                            "10": "bundle"
+                            "10": "bundle",
+                            "11": "spear"
                           }
                         }
                       ]
                     },
                     {
                       "name": "sound",
-                      "type": "ItemSoundHolder"
+                      "type": [
+                        "option",
+                        "ItemSoundHolder"
+                      ]
                     },
                     {
                       "name": "makes_particles",
@@ -683,7 +663,7 @@
                     }
                   ]
                 ],
-                "damage_resistant": "string",
+                "damage_resistant": "IDSet",
                 "tool": [
                   "container",
                   [
@@ -800,7 +780,10 @@
                     },
                     {
                       "name": "sound",
-                      "type": "ItemSoundHolder"
+                      "type": [
+                        "option",
+                        "ItemSoundHolder"
+                      ]
                     },
                     {
                       "name": "model",
@@ -845,7 +828,10 @@
                     },
                     {
                       "name": "shearingSound",
-                      "type": "ItemSoundHolder"
+                      "type": [
+                        "option",
+                        "ItemSoundHolder"
+                      ]
                     }
                   ]
                 ],
@@ -943,7 +929,7 @@
                       "name": "bypassedBy",
                       "type": [
                         "option",
-                        "string"
+                        "IDSet"
                       ]
                     },
                     {
@@ -1108,7 +1094,7 @@
                   [
                     {
                       "name": "layers",
-                      "type": "ContextProviderHolder"
+                      "type": "ResolvableInt"
                     }
                   ]
                 ],
@@ -1117,11 +1103,11 @@
                   [
                     {
                       "name": "burnTime",
-                      "type": "ContextProviderHolder"
+                      "type": "ResolvableInt"
                     },
                     {
                       "name": "speedMultiplier",
-                      "type": "ContextProviderHolder"
+                      "type": "ResolvableFloat"
                     }
                   ]
                 ],
@@ -1130,11 +1116,11 @@
                   [
                     {
                       "name": "uses",
-                      "type": "ContextProviderHolder"
+                      "type": "ResolvableInt"
                     },
                     {
                       "name": "speedMultiplier",
-                      "type": "ContextProviderHolder"
+                      "type": "ResolvableFloat"
                     }
                   ]
                 ],
@@ -1378,100 +1364,37 @@
                   ]
                 ],
                 "instrument": [
-                  "container",
-                  [
-                    {
-                      "name": "hasHolder",
-                      "type": "bool"
-                    },
-                    {
+                  "registryEntryHolder",
+                  {
+                    "baseName": "instrumentId",
+                    "otherwise": {
                       "name": "data",
-                      "type": [
-                        "switch",
-                        {
-                          "compareTo": "hasHolder",
-                          "fields": {
-                            "true": [
-                              "registryEntryHolder",
-                              {
-                                "baseName": "instrumentId",
-                                "otherwise": {
-                                  "name": "data",
-                                  "type": "InstrumentData"
-                                }
-                              }
-                            ],
-                            "false": "string"
-                          }
-                        }
-                      ]
+                      "type": "InstrumentData"
                     }
-                  ]
+                  }
                 ],
                 "provides_trim_material": [
-                  "container",
-                  [
-                    {
-                      "name": "hasHolder",
-                      "type": "bool"
-                    },
-                    {
-                      "name": "material",
-                      "type": [
-                        "switch",
-                        {
-                          "compareTo": "hasHolder",
-                          "fields": {
-                            "true": [
-                              "registryEntryHolder",
-                              {
-                                "baseName": "materialId",
-                                "otherwise": {
-                                  "name": "data",
-                                  "type": "ArmorTrimMaterial"
-                                }
-                              }
-                            ],
-                            "false": "string"
-                          }
-                        }
-                      ]
+                  "registryEntryHolder",
+                  {
+                    "baseName": "materialId",
+                    "otherwise": {
+                      "name": "data",
+                      "type": "ArmorTrimMaterial"
                     }
-                  ]
+                  }
                 ],
                 "ominous_bottle_amplifier": "varint",
                 "jukebox_playable": [
-                  "container",
-                  [
-                    {
-                      "name": "hasHolder",
-                      "type": "bool"
-                    },
-                    {
-                      "name": "song",
-                      "type": [
-                        "switch",
-                        {
-                          "compareTo": "hasHolder",
-                          "fields": {
-                            "true": [
-                              "registryEntryHolder",
-                              {
-                                "baseName": "songId",
-                                "otherwise": {
-                                  "name": "data",
-                                  "type": "JukeboxSongData"
-                                }
-                              }
-                            ],
-                            "false": "string"
-                          }
-                        }
-                      ]
+                  "registryEntryHolder",
+                  {
+                    "baseName": "songId",
+                    "otherwise": {
+                      "name": "data",
+                      "type": "JukeboxSongData"
                     }
-                  ]
+                  }
                 ],
-                "provides_banner_patterns": "string",
+                "provides_banner_patterns": "IDSet",
                 "recipes": "anonymousNbt",
                 "lodestone_tracker": [
                   "container",
@@ -1669,36 +1592,9 @@
                 "pig/sound_variant": "varint",
                 "cow/variant": "varint",
                 "cow/sound_variant": "varint",
-                "chicken/variant": [
-                  "registryEntryHolder",
-                  {
-                    "baseName": "variantId",
-                    "otherwise": {
-                      "name": "variantData",
-                      "type": "string"
-                    }
-                  }
-                ],
-                "chicken/sound_variant": [
-                  "registryEntryHolder",
-                  {
-                    "baseName": "variantId",
-                    "otherwise": {
-                      "name": "variantData",
-                      "type": "string"
-                    }
-                  }
-                ],
-                "zombie_nautilus/variant": [
-                  "registryEntryHolder",
-                  {
-                    "baseName": "variantId",
-                    "otherwise": {
-                      "name": "variantData",
-                      "type": "string"
-                    }
-                  }
-                ],
+                "chicken/variant": "varint",
+                "chicken/sound_variant": "varint",
+                "zombie_nautilus/variant": "varint",
                 "frog/variant": "varint",
                 "horse/variant": "varint",
                 "painting/variant": [
@@ -1734,11 +1630,14 @@
                     {
                       "name": "filteredMessages",
                       "type": [
-                        "array",
-                        {
-                          "count": 4,
-                          "type": "anonymousNbt"
-                        }
+                        "option",
+                        [
+                          "array",
+                          {
+                            "count": 4,
+                            "type": "anonymousNbt"
+                          }
+                        ]
                       ]
                     },
                     {
@@ -1767,11 +1666,14 @@
                     {
                       "name": "filteredMessages",
                       "type": [
-                        "array",
-                        {
-                          "count": 4,
-                          "type": "anonymousNbt"
-                        }
+                        "option",
+                        [
+                          "array",
+                          {
+                            "count": 4,
+                            "type": "anonymousNbt"
+                          }
+                        ]
                       ]
                     },
                     {
@@ -1818,15 +1720,49 @@
         }
       }
     ],
-    "ContextProviderHolder": [
-      "registryEntryHolder",
-      {
-        "baseName": "id",
-        "otherwise": {
-          "name": "key",
-          "type": "string"
+    "ResolvableInt": [
+      "container",
+      [
+        {
+          "name": "constant",
+          "type": "bool"
+        },
+        {
+          "name": "value",
+          "type": [
+            "switch",
+            {
+              "compareTo": "constant",
+              "fields": {
+                "true": "i32",
+                "false": "string"
+              }
+            }
+          ]
         }
-      }
+      ]
+    ],
+    "ResolvableFloat": [
+      "container",
+      [
+        {
+          "name": "constant",
+          "type": "bool"
+        },
+        {
+          "name": "value",
+          "type": [
+            "switch",
+            {
+              "compareTo": "constant",
+              "fields": {
+                "true": "f32",
+                "false": "string"
+              }
+            }
+          ]
+        }
+      ]
     ],
     "ItemFireworkExplosion": [
       "container",
@@ -2135,6 +2071,10 @@
                     {
                       "name": "diameter",
                       "type": "f32"
+                    },
+                    {
+                      "name": "directionalParticles",
+                      "type": "bool"
                     }
                   ]
                 ],
@@ -2159,28 +2099,6 @@
         {
           "name": "assetBase",
           "type": "string"
-        },
-        {
-          "name": "overrideArmorAssets",
-          "type": [
-            "array",
-            {
-              "countType": "varint",
-              "type": [
-                "container",
-                [
-                  {
-                    "name": "key",
-                    "type": "string"
-                  },
-                  {
-                    "name": "value",
-                    "type": "string"
-                  }
-                ]
-              ]
-            }
-          ]
         },
         {
           "name": "description",
@@ -2219,6 +2137,10 @@
         {
           "name": "range",
           "type": "f32"
+        },
+        {
+          "name": "durabilityDamage",
+          "type": "varint"
         },
         {
           "name": "description",
@@ -2279,64 +2201,6 @@
         {
           "name": "colorId",
           "type": "varint"
-        }
-      ]
-    ],
-    "DamageTypeData": [
-      "container",
-      [
-        {
-          "name": "msgId",
-          "type": "string"
-        },
-        {
-          "name": "scaling",
-          "type": [
-            "mapper",
-            {
-              "type": "varint",
-              "mappings": {
-                "0": "never",
-                "1": "when_caused_by_living_non_player",
-                "2": "always"
-              }
-            }
-          ]
-        },
-        {
-          "name": "exhaustion",
-          "type": "f32"
-        },
-        {
-          "name": "effects",
-          "type": [
-            "mapper",
-            {
-              "type": "varint",
-              "mappings": {
-                "0": "hurt",
-                "1": "thorns",
-                "2": "drowning",
-                "3": "burning",
-                "4": "poking",
-                "5": "freezing"
-              }
-            }
-          ]
-        },
-        {
-          "name": "deathMessageType",
-          "type": [
-            "mapper",
-            {
-              "type": "varint",
-              "mappings": {
-                "0": "default",
-                "1": "fall_variants",
-                "2": "intentional_game_design"
-              }
-            }
-          ]
         }
       ]
     ],
@@ -3675,6 +3539,9 @@
                 "dust_pillar": "varint",
                 "block_crumble": "varint",
                 "geyser": "i32",
+                "geyser_plume": "i32",
+                "current_down": "f32",
+                "bubble_column_up": "f32",
                 "geyser_base": [
                   "container",
                   [
@@ -3689,19 +3556,6 @@
                   ]
                 ],
                 "geyser_poof": [
-                  "container",
-                  [
-                    {
-                      "name": "waterBlocks",
-                      "type": "i32"
-                    },
-                    {
-                      "name": "burstImpulseBase",
-                      "type": "f32"
-                    }
-                  ]
-                ],
-                "geyser_plume": [
                   "container",
                   [
                     {
@@ -4084,7 +3938,7 @@
                     }
                   ]
                 ],
-                "optional_unsigned_int": "optvarint",
+                "optional_unsigned_int": "nullableVarInt",
                 "pose": "varint",
                 "cat_variant": "varint",
                 "cat_sound_variant": "varint",
@@ -4141,11 +3995,11 @@
       [
         {
           "name": "width",
-          "type": "i32"
+          "type": "varint"
         },
         {
           "name": "height",
-          "type": "i32"
+          "type": "varint"
         },
         {
           "name": "assetId",
@@ -6533,7 +6387,7 @@
             },
             {
               "name": "previousGamemode",
-              "type": "optvarint"
+              "type": "nullableVarInt"
             },
             {
               "name": "isFlat",
@@ -12133,10 +11987,7 @@
           [
             {
               "name": "entityId",
-              "type": [
-                "option",
-                "varint"
-              ]
+              "type": "nullableVarInt"
             }
           ]
         ],

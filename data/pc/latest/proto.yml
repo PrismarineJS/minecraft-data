@@ -4,6 +4,7 @@
 ^types:
    varint: native
    varlong: native
+   nullableVarInt: native
    optvarint: varint
    pstring: native
    buffer: native
@@ -209,11 +210,7 @@
             speed_multiplier: f32
          if custom_name: anonymousNbt
          if minimum_attack_charge: f32
-         if damage_type:
-            hasHolder: bool
-            damageType: hasHolder ?
-               if true: ["registryEntryHolder", { "baseName": "damageTypeId", "otherwise": { "name": "data", "type": "DamageTypeData" } }]
-               if false: string
+         if damage_type: varint
          if item_name: anonymousNbt
          if item_model: string
          if lore: anonymousNbt[]varint
@@ -255,12 +252,14 @@
                   - override
                component: type ?
                   if override: anonymousNbt
+                  default: void
          if custom_model_data:
             floats: f32[]varint
             flags: bool[]varint
             strings: string[]varint
             colors: i32[]varint
          if tooltip_display:
+            splitLines: bool
             hideTooltip: bool
             hiddenComponents: varint[]varint
          if repair_cost: varint
@@ -281,20 +280,21 @@
             - drink
             - block
             - bow
-            - spear
+            - trident
             - crossbow
             - spyglass
             - toot_horn
             - brush
             - bundle
-            sound: ItemSoundHolder
+            - spear
+            sound?: ItemSoundHolder
             makes_particles: bool
             effects: ItemConsumeEffect[]varint
          if use_remainder: ItemStackTemplate
          if use_cooldown:
             seconds: f32
             cooldownGroup?: string
-         if damage_resistant: string
+         if damage_resistant: IDSet
          if tool:
             rules: []varint
                blocks: IDSet
@@ -328,7 +328,7 @@
             - head
             - body
             - saddle
-            sound: ItemSoundHolder
+            sound?: ItemSoundHolder
             model?: string
             cameraOverlay?: string
             allowedEntities?: IDSet
@@ -337,7 +337,7 @@
             damageable: bool
             equipOnInteract: bool
             shearable: bool
-            shearingSound: ItemSoundHolder
+            shearingSound?: ItemSoundHolder
          if repairable:
             items: IDSet
          if glider: void
@@ -356,7 +356,7 @@
                threshold: f32
                base: f32
                factor: f32
-            bypassedBy?: string
+            bypassedBy?: IDSet
             blockSound?: ItemSoundHolder
             disableSound?: ItemSoundHolder
          if piercing_weapon:
@@ -392,13 +392,13 @@
          if dispense_behavior: anonymousNbt
          if block_transformer: varint
          if compostable:
-            layers: ContextProviderHolder
+            layers: ResolvableInt
          if cooking_fuel:
-            burnTime: ContextProviderHolder
-            speedMultiplier: ContextProviderHolder
+            burnTime: ResolvableInt
+            speedMultiplier: ResolvableFloat
          if brewing_fuel:
-            uses: ContextProviderHolder
-            speedMultiplier: ContextProviderHolder
+            uses: ResolvableInt
+            speedMultiplier: ResolvableFloat
          if provides_pottery_pattern: varint
          if stored_enchantments:
             enchantments: []varint
@@ -448,23 +448,11 @@
          if block_entity_data:
             type: varint
             data: anonymousNbt
-         if instrument:
-            hasHolder: bool
-            data: hasHolder ?
-               if true: ["registryEntryHolder", { "baseName": "instrumentId", "otherwise": { "name": "data", "type": "InstrumentData" } }]
-               if false: string
-         if provides_trim_material:
-            hasHolder: bool
-            material: hasHolder ?
-               if true: ["registryEntryHolder", { "baseName": "materialId", "otherwise": { "name": "data", "type": "ArmorTrimMaterial" } }]
-               if false: string
+         if instrument: ["registryEntryHolder", { "baseName": "instrumentId", "otherwise": { "name": "data", "type": "InstrumentData" } }]
+         if provides_trim_material: ["registryEntryHolder", { "baseName": "materialId", "otherwise": { "name": "data", "type": "ArmorTrimMaterial" } }]
          if ominous_bottle_amplifier: varint
-         if jukebox_playable:
-            hasHolder: bool
-            song: hasHolder ?
-               if true: ["registryEntryHolder", { "baseName": "songId", "otherwise": { "name": "data", "type": "JukeboxSongData" } }]
-               if false: string
-         if provides_banner_patterns: string
+         if jukebox_playable: ["registryEntryHolder", { "baseName": "songId", "otherwise": { "name": "data", "type": "JukeboxSongData" } }]
+         if provides_banner_patterns: IDSet
          if recipes: anonymousNbt
          if lodestone_tracker:
             # Specified if this lodestone points to a position; otherwise it spins randomly.
@@ -520,9 +508,9 @@
          if pig/sound_variant: varint
          if cow/variant: varint
          if cow/sound_variant: varint
-         if chicken/variant: ["registryEntryHolder", { "baseName": "variantId", "otherwise": { "name": "variantData", "type": "string" } }]
-         if chicken/sound_variant: ["registryEntryHolder", { "baseName": "variantId", "otherwise": { "name": "variantData", "type": "string" } }]
-         if zombie_nautilus/variant: ["registryEntryHolder", { "baseName": "variantId", "otherwise": { "name": "variantData", "type": "string" } }]
+         if chicken/variant: varint
+         if chicken/sound_variant: varint
+         if zombie_nautilus/variant: varint
          if frog/variant: varint
          if horse/variant: varint
          if painting/variant: ["registryEntryHolder", { "baseName": "variantId", "otherwise": { "name": "data", "type": "EntityMetadataPaintingVariant" } }]
@@ -535,12 +523,12 @@
          if shulker/color: DyeColor
          if sign_text_front:
             messages: ["array", { "count": 4, "type": "anonymousNbt" }]
-            filteredMessages: ["array", { "count": 4, "type": "anonymousNbt" }]
+            filteredMessages?: ["array", { "count": 4, "type": "anonymousNbt" }]
             color: varint
             hasGlowingText: bool
          if sign_text_back:
             messages: ["array", { "count": 4, "type": "anonymousNbt" }]
-            filteredMessages: ["array", { "count": 4, "type": "anonymousNbt" }]
+            filteredMessages?: ["array", { "count": 4, "type": "anonymousNbt" }]
             color: varint
             hasGlowingText: bool
          if waxed: void
@@ -553,12 +541,17 @@
       "baseName": "soundId",
       "otherwise": { name: "data", type: "ItemSoundEvent" }
    }]
-   # 26.3 context_int_provider / context_float_provider references (e.g. minecraft:cooking/time_boats):
-   # a registry holder whose "inline" (id 0) form is the provider's resource key. Seen on the wire from a vanilla 26.3 server.
-   ContextProviderHolder: ["registryEntryHolder", {
-      "baseName": "id",
-      "otherwise": { name: "key", type: "string" }
-   }]
+   ResolvableInt:
+      constant: bool
+      value: constant ?
+         if true: i32
+         if false: string
+
+   ResolvableFloat:
+      constant: bool
+      value: constant ?
+         if true: f32
+         if false: string
 
    ItemFireworkExplosion:
       shape: varint =>
@@ -637,14 +630,12 @@
          if clear_all_effects: void
          if teleport_randomly:
             diameter: f32
+            directionalParticles: bool
          if play_sound:
             sound: ItemSoundHolder
 
    ArmorTrimMaterial:
       assetBase: string
-      overrideArmorAssets: []varint
-         key: string
-         value: string
       description: anonymousNbt
 
    ArmorTrimPattern:
@@ -656,6 +647,7 @@
       soundEvent: ItemSoundHolder
       useDuration: f32
       range: f32
+      durabilityDamage: varint
       description: anonymousNbt
 
    JukeboxSongData:
@@ -670,25 +662,6 @@
    BannerPatternLayer:
       pattern: ["registryEntryHolder", { "baseName": "patternId", "otherwise": { "name": "data", "type": "BannerPattern" } }]
       colorId: varint
-
-   DamageTypeData:
-      msgId: string
-      scaling: varint =>
-         - never
-         - when_caused_by_living_non_player
-         - always
-      exhaustion: f32
-      effects: varint =>
-         - hurt
-         - thorns
-         - drowning
-         - burning
-         - poking
-         - freezing
-      deathMessageType: varint =>
-         - default
-         - fall_variants
-         - intentional_game_design
 
    KineticWeaponCondition:
       maxDurationTicks: varint
@@ -1118,8 +1091,9 @@
       ## If you want to see all the serializers try regexp searching "StreamCodec.*Particle"
       data: type ?
          if block or block_marker or falling_dust or dust_pillar or block_crumble: varint
-         if geyser: i32
-         if geyser_base or geyser_poof or geyser_plume:
+         if geyser or geyser_plume: i32
+         if current_down or bubble_column_up: f32
+         if geyser_base or geyser_poof:
             waterBlocks: i32
             burstImpulseBase: f32
          if dust:
@@ -1275,7 +1249,7 @@
             villagerType: varint
             villagerProfession: varint
             level: varint
-         if optional_unsigned_int: optvarint
+         if optional_unsigned_int: nullableVarInt
          if pose: varint
          if cat_variant: varint
          if cat_sound_variant: varint
@@ -1306,8 +1280,8 @@
             - right
          if dye_color: varint
    EntityMetadataPaintingVariant:
-      width: i32
-      height: i32
+      width: varint
+      height: varint
       assetId: string
       title?: anonymousNbt
       author?: anonymousNbt
@@ -2086,7 +2060,7 @@
          - creative
          - adventure
          - spectator
-      previousGamemode: optvarint
+      previousGamemode: nullableVarInt
       isFlat: bool
       death?: GlobalPos
       portalCooldown: varint
@@ -3848,7 +3822,7 @@
       signTextSlot: varint
    # MC: ServerboundSpectatorActionPacket
    packet_spectator_action:
-      entityId?: varint
+      entityId: nullableVarInt
    # MC: ServerboundTeleportToEntityPacket
    packet_spectate:
       target: UUID
