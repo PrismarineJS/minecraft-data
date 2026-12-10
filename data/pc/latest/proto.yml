@@ -481,7 +481,7 @@
                value: string
          if bees:
             bees: []varint
-               # Custom data for the entity, always a Compound Tag. Same structure as the minecraft:custom_data component.
+               entityType: varint
                nbtData: anonymousNbt
                ticksInHive: varint
                minTicksInHive: varint
@@ -593,9 +593,32 @@
 
    ExactComponentMatcher: SlotComponent[]varint
 
+   ComponentPredicateType: varint =>
+      - damage
+      - enchantments
+      - stored_enchantments
+      - potion_contents
+      - custom_data
+      - container
+      - bundle_contents
+      - firework_explosion
+      - fireworks
+      - writable_book_content
+      - written_book_content
+      - attribute_modifiers
+      - trim
+      - jukebox_playable
+      - villager/variant
+
    DataComponentMatchers:
       exactMatchers: ExactComponentMatcher
-      partialMatchers: varint[]varint
+      partialMatchers: []varint
+         isPredicate: bool
+         type: isPredicate ?
+            if true: ComponentPredicateType
+            if false: SlotComponentType
+         # Both registries dispatch to a codec encoded with network NBT.
+         data: anonymousNbt
 
    ItemBlockPredicate:
       blockSet?: ["registryEntryHolderSet", {
@@ -603,7 +626,7 @@
          "otherwise": { name: "blockIds", "type": "varint" }
       }]
       properties?: ItemBlockProperty[]varint
-      nbt: anonOptionalNbt
+      nbt?: anonymousNbt
       components: DataComponentMatchers
 
    ItemBookPage:
@@ -612,7 +635,7 @@
       filteredContent?: string
    ItemWrittenBookPage:
       content: anonymousNbt
-      filteredContent: anonOptionalNbt
+      filteredContent?: anonymousNbt
 
    ItemConsumeEffect: # 1.21.3
       type: varint =>

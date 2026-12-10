@@ -1541,6 +1541,10 @@
                             "container",
                             [
                               {
+                                "name": "entityType",
+                                "type": "varint"
+                              },
+                              {
                                 "name": "nbtData",
                                 "type": "anonymousNbt"
                               },
@@ -1917,6 +1921,29 @@
         "type": "SlotComponent"
       }
     ],
+    "ComponentPredicateType": [
+      "mapper",
+      {
+        "type": "varint",
+        "mappings": {
+          "0": "damage",
+          "1": "enchantments",
+          "2": "stored_enchantments",
+          "3": "potion_contents",
+          "4": "custom_data",
+          "5": "container",
+          "6": "bundle_contents",
+          "7": "firework_explosion",
+          "8": "fireworks",
+          "9": "writable_book_content",
+          "10": "written_book_content",
+          "11": "attribute_modifiers",
+          "12": "trim",
+          "13": "jukebox_playable",
+          "14": "villager/variant"
+        }
+      }
+    ],
     "DataComponentMatchers": [
       "container",
       [
@@ -1930,7 +1957,32 @@
             "array",
             {
               "countType": "varint",
-              "type": "varint"
+              "type": [
+                "container",
+                [
+                  {
+                    "name": "isPredicate",
+                    "type": "bool"
+                  },
+                  {
+                    "name": "type",
+                    "type": [
+                      "switch",
+                      {
+                        "compareTo": "isPredicate",
+                        "fields": {
+                          "true": "ComponentPredicateType",
+                          "false": "SlotComponentType"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "name": "data",
+                    "type": "anonymousNbt"
+                  }
+                ]
+              ]
             }
           ]
         }
@@ -1973,7 +2025,10 @@
         },
         {
           "name": "nbt",
-          "type": "anonOptionalNbt"
+          "type": [
+            "option",
+            "anonymousNbt"
+          ]
         },
         {
           "name": "components",
@@ -2006,7 +2061,10 @@
         },
         {
           "name": "filteredContent",
-          "type": "anonOptionalNbt"
+          "type": [
+            "option",
+            "anonymousNbt"
+          ]
         }
       ]
     ],
