@@ -131,6 +131,7 @@ ItemLegacy:
 
 # As of 1.26.40 the standalone `Item` encoding is gone: everything that used it now uses `ItemV4`.
 # As of 1.26.40 the net ID is a plain zigzag32 again; the oneOf variant tag that preceded it is gone.
+# Note: This is the latest version of Item serialization in Bedrock, but previous encodings continue to be used.
 ItemV4:
    network_id: li16
    count: lu16
@@ -524,6 +525,8 @@ PassengerOfBlockData:
       0: standing
       1: riding
       2: laying
+   block_type: lu64
+   pack_id: uuid
 
 EntityAttributes: []varint
    name: string
@@ -1031,6 +1034,7 @@ Action: zigzag32 =>
    # Deprecated. Corresponds to Player Auth Input InputData::ClientAckServerData bit 44 Not sent when using server authoritative movement as specified in StartGamePacket. This is now deprecated because only server authoritative movement exists.
    36: received_server_data
    37: start_using_item
+   38: swap_offhand
 
 # Source and Destination point to the source slot from which Count of the item stack were taken and the
 # destination slot to which this item was moved.
@@ -1153,7 +1157,7 @@ ItemStackRequest:
          # CraftLoomRecipeStackRequestAction is sent when a loom recipe is crafted. It simply contains the
          # pattern identifier to figure out what pattern is meant to be applied to the item.
          - craft_loom_request
-         - craft_reserved
+         - craft_disc_press
          # CraftNonImplementedStackRequestAction is an action sent for inventory actions that aren't yet implemented
          # in the new system. These include, for example, anvils.
          - non_implemented  # anvils aren't fully implemented yet
@@ -1244,8 +1248,8 @@ ItemStackRequest:
             pattern: string
             # TimesCrafted is how many times the recipe was crafted.
             times_crafted: u8
-         if craft_reserved:
-            reserved_id: string
+         if craft_disc_press:
+            track_sound_event_id: string
             times_crafted: u8
          if non_implemented: void
          if results_deprecated:
@@ -1611,6 +1615,8 @@ WindowType: i8 =>
    34: chest_boat
    35: decorated_pot
    36: crafter
+   38: disc_press
+   39: virtual_container
 
 # Used in inventory transactions. 
 ContainerSlotType: u8 =>
@@ -1681,11 +1687,11 @@ ContainerSlotType: u8 =>
    - registry # 125
    - recipe_food
    - recipe_blocks
-   - recipe_furnace_items
-   - reserved_container_a
-   - reserved_container_b
-   - reserved_container_c
-   - reserved_container_d
+   - disc_press_block
+   - disc_press_dye
+   - disc_press_disc
+   - disc_press_result_preview
+   - virtual_container
 
 SoundType: varint =>
    - ItemUseOn
@@ -2302,6 +2308,12 @@ SoundType: varint =>
    - Mount
    - Dismount
    - StrawBedBreakLeave
+   - ConvertToFrostbite
+   - ConvertToZombie
+   - Crack
+   - IceBallThrow
+   - RecordFlurry
+   - ImitateFrostbite
    - Undefined
 
 # As of 1.26.30, sounds are now sent as strings with their registry name
@@ -2738,6 +2750,8 @@ ServerJoinInformation:
       if true: GatheringJoinInfo
    store_entry_point_info?: StoreEntryPointInfo
    presence_info?: PresenceInfo
+   managed_chat_join_info?:
+      enabled: bool
 
 
 DisconnectFailReason: zigzag32 =>
@@ -2893,6 +2907,15 @@ DisconnectFailReason: zigzag32 =>
    - missing_structure_data
    - unsupported_transport
    - sub_client_login_not_bound
+   - session_runtime_error
+   - session_invalid_response
+   - session_network_error
+   - session_service_error
+   - session_service_unavailable
+   - session_throttled
+   - session_request_rejected
+   - session_unknown_error
+   - broken_data
 
 FullContainerName:
    container_id: ContainerSlotType
@@ -3314,50 +3337,29 @@ DebugMarkerData:
    duration: lu64
 
 DataStorePropertyValue:
-   type: li32 =>
-      0: none
+   type: varint =>
+      0: double
       1: bool
-      2: int64
-      4: string
-      6: map
+      2: string
    value: type ?
-      if none: void
+      if double: lf64
       if bool: bool
-      if int64: li64
       if string: string
-      if map: DataStoreMapEntry[]varint
-
-DataStoreMapEntry:
-   key: string
-   value: DataStorePropertyValue
 
 DataStoreChangeEntry:
-   change_type: lu32 =>
+   change_type: varint =>
       0: update
       1: change
       2: removal
+   name: string
    _: change_type ?
       if update:
-         name: string
-         property: string
-         path: string
-         data_type: lu32 =>
-            0: double
-            1: bool
-            2: string
-         data: data_type ?
-            if double: lf64
-            if bool: bool
-            if string: string
+         data: DataStorePropertyValue
          update_count: lu32
-         path_update_count: lu32
       if change:
-         name: string
-         property: string
          update_count: lu32
          new_value: DataStorePropertyValue
-      if removal:
-         name: string
+      if removal: void
 
 WaypointWorldPosition:
    position: vec3f
@@ -3418,18 +3420,22 @@ AttributeData:
       0: bool
       1: float
       2: colour
+      3: string
    _: type ?
       if bool:
          bool_value: bool
-         bool_operation?: li32
+         bool_operation: string
       if float:
          float_value: lf32
-         float_operation?: li32
+         float_operation: string
          float_constraint_min?: lf32
          float_constraint_max?: lf32
       if colour:
          colour_value: li32
-         colour_operation?: li32
+         colour_operation: string
+      if string:
+         string_value: string
+         string_operation: string
 
 EnvironmentAttributeData:
    attribute_name: string
