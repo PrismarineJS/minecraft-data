@@ -171,7 +171,7 @@ packet_resource_pack_stack:
    game_version: string
    experiments: Experiments # ??? such random fields
    experiments_previously_used: bool
-   has_editor_packs: bool
+   editor_pack_types: u8
 
 packet_resource_pack_client_response:
    !id: 0x08
@@ -225,6 +225,7 @@ packet_text:
       if translation or popup or jukebox_popup:
          message: string
          parameters: string[]varint
+         queue: bool
    # The XUID of the player who sent this message.
    xuid: string
    # PlatformChatID is an identifier only set for particular platforms when chatting (presumably only for
@@ -1967,6 +1968,7 @@ packet_command_block_update:
    # ExecuteOnFirstTick specifies if the command block should execute on the first tick, AKA as soon as the
    # command block is enabled.
    execute_on_first_tick: bool
+   last_output_is_raw_message: bool
 
 packet_command_output:
    !id: 0x4f
@@ -1993,6 +1995,7 @@ packet_command_output:
       # such as the position that a player was teleported to or the effect that was applied to an entity.
       # These parameters only apply for the Minecraft built-in command output.
       parameters: string[]varint
+      raw_message?: string
    has_data: bool
    data: has_data ?
       if true: string
@@ -2129,6 +2132,14 @@ packet_transfer:
    port: lu16
    reload_world: bool
    gatherings_configuration?: GatheringJoinInfo
+   server_transfer_settings?:
+      title_text?: string
+      body_text?: string
+      title_visible?: bool
+      body_visible?: bool
+      cancel_button_text?: string
+      cancel_button_visible?: bool
+      cancel_button_delay_seconds?: lf32
 
 packet_play_sound:
    !id: 0x56
@@ -2141,6 +2152,9 @@ packet_play_sound:
    bypass_listener_range_check: bool
    handle?: lu64
    playback_position_seconds?: lf32
+   start_delay_seconds?: lf32
+   attach_options?:
+      entity_runtime_id: varint64
 
 packet_stop_sound:
    !id: 0x57
@@ -2233,6 +2247,7 @@ packet_structure_block_update:
    should_trigger: bool
    # Waterlogged specifies if the structure block is waterlogged at the time of the packet being sent.
    water_logged: bool
+   keep_structure_void: bool
 
 # ShowStoreOffer is sent by the server to show a Marketplace store offer to a player. It opens a window
 # client-side that displays the item.
@@ -3063,6 +3078,10 @@ packet_network_settings:
    # ClientThrottleScalar is the scalar for client throttling. The scalar is the amount of players that are ticked
    # when throttling is enabled.
    client_throttle_scalar: lf32
+   sctp_recovery_profile: u8 =>
+      0: default
+      1: fast
+      2: balanced
 
 # PlayerAuthInput is sent by the client to allow for server authoritative movement. It is used to synchronise
 # the player input with the position server-side.
@@ -3092,7 +3111,7 @@ packet_player_auth_input:
       1: mouse
       2: touch
       3: game_pad
-      4: motion_controller
+      5: game_pad_and_mouse
    # PlayMode specifies the way that the player is playing. The values it holds, which are rather random,
    # may be found above.
    play_mode: varint =>
@@ -3219,7 +3238,7 @@ InputData: zigzag32 =>
    62: sneak_released_raw
    63: sneak_pressed_raw
    64: sneak_current_raw
-   65: internal_update
+   65: swap_offhand
 
 # CreativeContent is a packet sent by the server to set the creative inventory's content for a player.
 # Introduced in 1.16, this packet replaces the previous method - sending an InventoryContent packet with
@@ -3538,31 +3557,6 @@ packet_sync_entity_property:
    !id: 0xa5
    !bound: client
    nbt: nbt
-
-# AddVolumeEntity sends a volume entity's definition and components from server to client.
-packet_add_volume_entity:
-   !id: 0xa6
-   !bound: client
-   # EntityRuntimeID is the runtime ID of the entity. The runtime ID is unique for each world session, and
-   # entities are generally identified in packets using this runtime ID.
-   runtime_id: varint64
-   # EntityMetadata is a map of entity metadata, which includes flags and data properties that alter in
-   # particular the way the entity looks.
-   nbt: nbt
-   encoding_identifier: string
-   instance_name: string
-   bounds: 
-      min: BlockCoordinates
-      max: BlockCoordinates
-   dimension: zigzag32
-   engine_version: string
-
-# RemoveVolumeEntity indicates a volume entity to be removed from server to client.
-packet_remove_volume_entity:
-   !id: 0xa7
-   !bound: client
-   # The Runtime Entity ID
-   entity_id: varint64
 
 # SimulationType is an in-progress packet. We currently do not know the use case.
 packet_simulation_type:
@@ -4547,18 +4541,8 @@ packet_serverbound_data_store:
    !id: 0x14c
    !bound: server
    name: string
-   property: string
-   path: string
-   data_type: lu32 =>
-      0: double
-      1: bool
-      2: string
-   data: data_type ?
-      if double: lf64
-      if bool: bool
-      if string: string
+   data: DataStorePropertyValue
    update_count: lu32
-   path_update_count: lu32
 
 packet_clientbound_data_driven_ui_show_screen:
    !id: 0x14d
@@ -4807,6 +4791,9 @@ packet_clientbound_play_audio_content:
    bypass_listener_range_check: bool
    handle?: lu64
    playback_position_seconds?: lf32
+   start_delay_seconds?: lf32
+   attach_options?:
+      entity_runtime_id: varint64
 
 packet_serverbound_register_audio_content:
    !id: 0x168
@@ -4816,3 +4803,73 @@ packet_serverbound_register_audio_content:
       shared_metadata: string
       server_content: string
       playback_content: string
+
+packet_chat:
+   !id: 0x169
+   !bound: both
+   signed_chat:
+      key_id: string
+      sender_id: string
+      message_id: string
+      scan_text: string
+      redacted_text: string
+      author_name: string
+      signature: string
+   room_id?: string
+   formatting?:
+      name_prefix?: string
+      name_postfix?: string
+      message_prefix?: string
+      message_postfix?: string
+
+packet_serverbound_request_online_music_playback:
+   !id: 0x16a
+   !bound: server
+   request_id: lu32
+   sound_event_name: string
+
+packet_clientbound_online_music_playback_response:
+   !id: 0x16b
+   !bound: client
+   request_id: lu32
+   state: string
+   shared_metadata: string
+   playback_content: string
+
+packet_player_toggle_armor_visibility_request:
+   !id: 0x16c
+   !bound: server
+   hide_armor: bool
+
+packet_clientbound_music_playback_failure:
+   !id: 0x16d
+   !bound: client
+   failures: []varint
+      state: string
+      description: string
+
+packet_virtual_container_open:
+   !id: 0x16e
+   !bound: client
+   container_id: u8
+   session_id: varint64
+   title: string
+   slots: ItemV4s
+
+packet_virtual_container_close:
+   !id: 0x16f
+   !bound: both
+   session_id: varint64
+   kind: u8 =>
+      0: request
+      1: closed
+      2: confirmed
+   cause: u8 =>
+      0: unknown
+      1: user_closed
+      2: server_requested
+      3: user_busy
+      4: client_not_ready
+      5: invalid_contents
+      6: ui_creation_failed
+      7: ui_cancelled

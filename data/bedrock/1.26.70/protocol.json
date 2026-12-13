@@ -1156,6 +1156,14 @@
               }
             }
           ]
+        },
+        {
+          "name": "block_type",
+          "type": "lu64"
+        },
+        {
+          "name": "pack_id",
+          "type": "uuid"
         }
       ]
     ],
@@ -2526,7 +2534,8 @@
           "34": "start_flying",
           "35": "stop_flying",
           "36": "received_server_data",
-          "37": "start_using_item"
+          "37": "start_using_item",
+          "38": "swap_offhand"
         }
       }
     ],
@@ -2726,7 +2735,7 @@
                           "13": "optional",
                           "14": "craft_grindstone_request",
                           "15": "craft_loom_request",
-                          "16": "craft_reserved",
+                          "16": "craft_disc_press",
                           "17": "non_implemented",
                           "18": "results_deprecated"
                         }
@@ -2965,11 +2974,11 @@
                               }
                             ]
                           ],
-                          "craft_reserved": [
+                          "craft_disc_press": [
                             "container",
                             [
                               {
-                                "name": "reserved_id",
+                                "name": "track_sound_event_id",
                                 "type": "string"
                               },
                               {
@@ -3641,6 +3650,8 @@
           "34": "chest_boat",
           "35": "decorated_pot",
           "36": "crafter",
+          "38": "disc_press",
+          "39": "virtual_container",
           "-9": "none",
           "-1": "inventory"
         }
@@ -3718,11 +3729,11 @@
           "64": "registry",
           "65": "recipe_food",
           "66": "recipe_blocks",
-          "67": "recipe_furnace_items",
-          "68": "reserved_container_a",
-          "69": "reserved_container_b",
-          "70": "reserved_container_c",
-          "71": "reserved_container_d"
+          "67": "disc_press_block",
+          "68": "disc_press_dye",
+          "69": "disc_press_disc",
+          "70": "disc_press_result_preview",
+          "71": "virtual_container"
         }
       }
     ],
@@ -4345,7 +4356,13 @@
           "611": "Mount",
           "612": "Dismount",
           "613": "StrawBedBreakLeave",
-          "614": "Undefined"
+          "614": "ConvertToFrostbite",
+          "615": "ConvertToZombie",
+          "616": "Crack",
+          "617": "IceBallThrow",
+          "618": "RecordFlurry",
+          "619": "ImitateFrostbite",
+          "620": "Undefined"
         }
       }
     ],
@@ -5275,6 +5292,21 @@
             "option",
             "PresenceInfo"
           ]
+        },
+        {
+          "name": "managed_chat_join_info",
+          "type": [
+            "option",
+            [
+              "container",
+              [
+                {
+                  "name": "enabled",
+                  "type": "bool"
+                }
+              ]
+            ]
+          ]
         }
       ]
     ],
@@ -5433,7 +5465,16 @@
           "147": "editor_not_allowed",
           "148": "missing_structure_data",
           "149": "unsupported_transport",
-          "150": "sub_client_login_not_bound"
+          "150": "sub_client_login_not_bound",
+          "151": "session_runtime_error",
+          "152": "session_invalid_response",
+          "153": "session_network_error",
+          "154": "session_service_error",
+          "155": "session_service_unavailable",
+          "156": "session_throttled",
+          "157": "session_request_rejected",
+          "158": "session_unknown_error",
+          "159": "broken_data"
         }
       }
     ],
@@ -6395,13 +6436,11 @@
           "type": [
             "mapper",
             {
-              "type": "li32",
+              "type": "varint",
               "mappings": {
-                "0": "none",
+                "0": "double",
                 "1": "bool",
-                "2": "int64",
-                "4": "string",
-                "6": "map"
+                "2": "string"
               }
             }
           ]
@@ -6413,33 +6452,12 @@
             {
               "compareTo": "type",
               "fields": {
-                "none": "void",
+                "double": "lf64",
                 "bool": "bool",
-                "int64": "li64",
-                "string": "string",
-                "map": [
-                  "array",
-                  {
-                    "countType": "varint",
-                    "type": "DataStoreMapEntry"
-                  }
-                ]
+                "string": "string"
               }
             }
           ]
-        }
-      ]
-    ],
-    "DataStoreMapEntry": [
-      "container",
-      [
-        {
-          "name": "key",
-          "type": "string"
-        },
-        {
-          "name": "value",
-          "type": "DataStorePropertyValue"
         }
       ]
     ],
@@ -6451,7 +6469,7 @@
           "type": [
             "mapper",
             {
-              "type": "lu32",
+              "type": "varint",
               "mappings": {
                 "0": "update",
                 "1": "change",
@@ -6459,6 +6477,10 @@
               }
             }
           ]
+        },
+        {
+          "name": "name",
+          "type": "string"
         },
         {
           "anon": true,
@@ -6471,51 +6493,11 @@
                   "container",
                   [
                     {
-                      "name": "name",
-                      "type": "string"
-                    },
-                    {
-                      "name": "property",
-                      "type": "string"
-                    },
-                    {
-                      "name": "path",
-                      "type": "string"
-                    },
-                    {
-                      "name": "data_type",
-                      "type": [
-                        "mapper",
-                        {
-                          "type": "lu32",
-                          "mappings": {
-                            "0": "double",
-                            "1": "bool",
-                            "2": "string"
-                          }
-                        }
-                      ]
-                    },
-                    {
                       "name": "data",
-                      "type": [
-                        "switch",
-                        {
-                          "compareTo": "data_type",
-                          "fields": {
-                            "double": "lf64",
-                            "bool": "bool",
-                            "string": "string"
-                          }
-                        }
-                      ]
+                      "type": "DataStorePropertyValue"
                     },
                     {
                       "name": "update_count",
-                      "type": "lu32"
-                    },
-                    {
-                      "name": "path_update_count",
                       "type": "lu32"
                     }
                   ]
@@ -6523,14 +6505,6 @@
                 "change": [
                   "container",
                   [
-                    {
-                      "name": "name",
-                      "type": "string"
-                    },
-                    {
-                      "name": "property",
-                      "type": "string"
-                    },
                     {
                       "name": "update_count",
                       "type": "lu32"
@@ -6541,15 +6515,7 @@
                     }
                   ]
                 ],
-                "removal": [
-                  "container",
-                  [
-                    {
-                      "name": "name",
-                      "type": "string"
-                    }
-                  ]
-                ]
+                "removal": "void"
               }
             }
           ]
@@ -6798,7 +6764,8 @@
               "mappings": {
                 "0": "bool",
                 "1": "float",
-                "2": "colour"
+                "2": "colour",
+                "3": "string"
               }
             }
           ]
@@ -6819,10 +6786,7 @@
                     },
                     {
                       "name": "bool_operation",
-                      "type": [
-                        "option",
-                        "li32"
-                      ]
+                      "type": "string"
                     }
                   ]
                 ],
@@ -6835,10 +6799,7 @@
                     },
                     {
                       "name": "float_operation",
-                      "type": [
-                        "option",
-                        "li32"
-                      ]
+                      "type": "string"
                     },
                     {
                       "name": "float_constraint_min",
@@ -6865,10 +6826,20 @@
                     },
                     {
                       "name": "colour_operation",
-                      "type": [
-                        "option",
-                        "li32"
-                      ]
+                      "type": "string"
+                    }
+                  ]
+                ],
+                "string": [
+                  "container",
+                  [
+                    {
+                      "name": "string_value",
+                      "type": "string"
+                    },
+                    {
+                      "name": "string_operation",
+                      "type": "string"
                     }
                   ]
                 ]
@@ -7551,8 +7522,6 @@
                 "163": "filter_text_packet",
                 "164": "primitive_shapes",
                 "165": "sync_entity_property",
-                "166": "add_volume_entity",
-                "167": "remove_volume_entity",
                 "168": "simulation_type",
                 "169": "npc_dialogue",
                 "170": "edu_uri_resource_packet",
@@ -7644,7 +7613,14 @@
                 "357": "set_passenger_of_block",
                 "358": "serverbound_cursor_item_drag",
                 "359": "clientbound_play_audio_content",
-                "360": "serverbound_register_audio_content"
+                "360": "serverbound_register_audio_content",
+                "361": "chat",
+                "362": "serverbound_request_online_music_playback",
+                "363": "clientbound_online_music_playback_response",
+                "364": "player_toggle_armor_visibility_request",
+                "365": "clientbound_music_playback_failure",
+                "366": "virtual_container_open",
+                "367": "virtual_container_close"
               }
             }
           ]
@@ -7815,8 +7791,6 @@
                 "filter_text_packet": "packet_filter_text_packet",
                 "primitive_shapes": "packet_primitive_shapes",
                 "sync_entity_property": "packet_sync_entity_property",
-                "add_volume_entity": "packet_add_volume_entity",
-                "remove_volume_entity": "packet_remove_volume_entity",
                 "simulation_type": "packet_simulation_type",
                 "npc_dialogue": "packet_npc_dialogue",
                 "edu_uri_resource_packet": "packet_edu_uri_resource_packet",
@@ -7909,7 +7883,14 @@
                 "set_passenger_of_block": "packet_set_passenger_of_block",
                 "serverbound_cursor_item_drag": "packet_serverbound_cursor_item_drag",
                 "clientbound_play_audio_content": "packet_clientbound_play_audio_content",
-                "serverbound_register_audio_content": "packet_serverbound_register_audio_content"
+                "serverbound_register_audio_content": "packet_serverbound_register_audio_content",
+                "chat": "packet_chat",
+                "serverbound_request_online_music_playback": "packet_serverbound_request_online_music_playback",
+                "clientbound_online_music_playback_response": "packet_clientbound_online_music_playback_response",
+                "player_toggle_armor_visibility_request": "packet_player_toggle_armor_visibility_request",
+                "clientbound_music_playback_failure": "packet_clientbound_music_playback_failure",
+                "virtual_container_open": "packet_virtual_container_open",
+                "virtual_container_close": "packet_virtual_container_close"
               }
             }
           ]
@@ -8090,8 +8071,8 @@
           "type": "bool"
         },
         {
-          "name": "has_editor_packs",
-          "type": "bool"
+          "name": "editor_pack_types",
+          "type": "u8"
         }
       ]
     ],
@@ -8292,6 +8273,10 @@
                           "type": "string"
                         }
                       ]
+                    },
+                    {
+                      "name": "queue",
+                      "type": "bool"
                     }
                   ]
                 ],
@@ -8311,6 +8296,10 @@
                           "type": "string"
                         }
                       ]
+                    },
+                    {
+                      "name": "queue",
+                      "type": "bool"
                     }
                   ]
                 ],
@@ -8330,6 +8319,10 @@
                           "type": "string"
                         }
                       ]
+                    },
+                    {
+                      "name": "queue",
+                      "type": "bool"
                     }
                   ]
                 ]
@@ -11284,6 +11277,10 @@
         {
           "name": "execute_on_first_tick",
           "type": "bool"
+        },
+        {
+          "name": "last_output_is_raw_message",
+          "type": "bool"
         }
       ]
     ],
@@ -11327,6 +11324,13 @@
                         "countType": "varint",
                         "type": "string"
                       }
+                    ]
+                  },
+                  {
+                    "name": "raw_message",
+                    "type": [
+                      "option",
+                      "string"
                     ]
                   }
                 ]
@@ -11525,6 +11529,66 @@
             "option",
             "GatheringJoinInfo"
           ]
+        },
+        {
+          "name": "server_transfer_settings",
+          "type": [
+            "option",
+            [
+              "container",
+              [
+                {
+                  "name": "title_text",
+                  "type": [
+                    "option",
+                    "string"
+                  ]
+                },
+                {
+                  "name": "body_text",
+                  "type": [
+                    "option",
+                    "string"
+                  ]
+                },
+                {
+                  "name": "title_visible",
+                  "type": [
+                    "option",
+                    "bool"
+                  ]
+                },
+                {
+                  "name": "body_visible",
+                  "type": [
+                    "option",
+                    "bool"
+                  ]
+                },
+                {
+                  "name": "cancel_button_text",
+                  "type": [
+                    "option",
+                    "string"
+                  ]
+                },
+                {
+                  "name": "cancel_button_visible",
+                  "type": [
+                    "option",
+                    "bool"
+                  ]
+                },
+                {
+                  "name": "cancel_button_delay_seconds",
+                  "type": [
+                    "option",
+                    "lf32"
+                  ]
+                }
+              ]
+            ]
+          ]
         }
       ]
     ],
@@ -11567,6 +11631,28 @@
           "type": [
             "option",
             "lf32"
+          ]
+        },
+        {
+          "name": "start_delay_seconds",
+          "type": [
+            "option",
+            "lf32"
+          ]
+        },
+        {
+          "name": "attach_options",
+          "type": [
+            "option",
+            [
+              "container",
+              [
+                {
+                  "name": "entity_runtime_id",
+                  "type": "varint64"
+                }
+              ]
+            ]
           ]
         }
       ]
@@ -11695,6 +11781,10 @@
         },
         {
           "name": "water_logged",
+          "type": "bool"
+        },
+        {
+          "name": "keep_structure_void",
           "type": "bool"
         }
       ]
@@ -13109,6 +13199,20 @@
         {
           "name": "client_throttle_scalar",
           "type": "lf32"
+        },
+        {
+          "name": "sctp_recovery_profile",
+          "type": [
+            "mapper",
+            {
+              "type": "u8",
+              "mappings": {
+                "0": "default",
+                "1": "fast",
+                "2": "balanced"
+              }
+            }
+          ]
         }
       ]
     ],
@@ -13156,7 +13260,7 @@
                 "1": "mouse",
                 "2": "touch",
                 "3": "game_pad",
-                "4": "motion_controller"
+                "5": "game_pad_and_mouse"
               }
             }
           ]
@@ -13365,7 +13469,7 @@
           "62": "sneak_released_raw",
           "63": "sneak_pressed_raw",
           "64": "sneak_current_raw",
-          "65": "internal_update"
+          "65": "swap_offhand"
         }
       }
     ],
@@ -13856,60 +13960,6 @@
         {
           "name": "nbt",
           "type": "nbt"
-        }
-      ]
-    ],
-    "packet_add_volume_entity": [
-      "container",
-      [
-        {
-          "name": "runtime_id",
-          "type": "varint64"
-        },
-        {
-          "name": "nbt",
-          "type": "nbt"
-        },
-        {
-          "name": "encoding_identifier",
-          "type": "string"
-        },
-        {
-          "name": "instance_name",
-          "type": "string"
-        },
-        {
-          "name": "bounds",
-          "type": [
-            "container",
-            [
-              {
-                "name": "min",
-                "type": "BlockCoordinates"
-              },
-              {
-                "name": "max",
-                "type": "BlockCoordinates"
-              }
-            ]
-          ]
-        },
-        {
-          "name": "dimension",
-          "type": "zigzag32"
-        },
-        {
-          "name": "engine_version",
-          "type": "string"
-        }
-      ]
-    ],
-    "packet_remove_volume_entity": [
-      "container",
-      [
-        {
-          "name": "entity_id",
-          "type": "varint64"
         }
       ]
     ],
@@ -16261,47 +16311,11 @@
           "type": "string"
         },
         {
-          "name": "property",
-          "type": "string"
-        },
-        {
-          "name": "path",
-          "type": "string"
-        },
-        {
-          "name": "data_type",
-          "type": [
-            "mapper",
-            {
-              "type": "lu32",
-              "mappings": {
-                "0": "double",
-                "1": "bool",
-                "2": "string"
-              }
-            }
-          ]
-        },
-        {
           "name": "data",
-          "type": [
-            "switch",
-            {
-              "compareTo": "data_type",
-              "fields": {
-                "double": "lf64",
-                "bool": "bool",
-                "string": "string"
-              }
-            }
-          ]
+          "type": "DataStorePropertyValue"
         },
         {
           "name": "update_count",
-          "type": "lu32"
-        },
-        {
-          "name": "path_update_count",
           "type": "lu32"
         }
       ]
@@ -17054,6 +17068,28 @@
             "option",
             "lf32"
           ]
+        },
+        {
+          "name": "start_delay_seconds",
+          "type": [
+            "option",
+            "lf32"
+          ]
+        },
+        {
+          "name": "attach_options",
+          "type": [
+            "option",
+            [
+              "container",
+              [
+                {
+                  "name": "entity_runtime_id",
+                  "type": "varint64"
+                }
+              ]
+            ]
+          ]
         }
       ]
     ],
@@ -17087,6 +17123,226 @@
                   }
                 ]
               ]
+            }
+          ]
+        }
+      ]
+    ],
+    "packet_chat": [
+      "container",
+      [
+        {
+          "name": "signed_chat",
+          "type": [
+            "container",
+            [
+              {
+                "name": "key_id",
+                "type": "string"
+              },
+              {
+                "name": "sender_id",
+                "type": "string"
+              },
+              {
+                "name": "message_id",
+                "type": "string"
+              },
+              {
+                "name": "scan_text",
+                "type": "string"
+              },
+              {
+                "name": "redacted_text",
+                "type": "string"
+              },
+              {
+                "name": "author_name",
+                "type": "string"
+              },
+              {
+                "name": "signature",
+                "type": "string"
+              }
+            ]
+          ]
+        },
+        {
+          "name": "room_id",
+          "type": [
+            "option",
+            "string"
+          ]
+        },
+        {
+          "name": "formatting",
+          "type": [
+            "option",
+            [
+              "container",
+              [
+                {
+                  "name": "name_prefix",
+                  "type": [
+                    "option",
+                    "string"
+                  ]
+                },
+                {
+                  "name": "name_postfix",
+                  "type": [
+                    "option",
+                    "string"
+                  ]
+                },
+                {
+                  "name": "message_prefix",
+                  "type": [
+                    "option",
+                    "string"
+                  ]
+                },
+                {
+                  "name": "message_postfix",
+                  "type": [
+                    "option",
+                    "string"
+                  ]
+                }
+              ]
+            ]
+          ]
+        }
+      ]
+    ],
+    "packet_serverbound_request_online_music_playback": [
+      "container",
+      [
+        {
+          "name": "request_id",
+          "type": "lu32"
+        },
+        {
+          "name": "sound_event_name",
+          "type": "string"
+        }
+      ]
+    ],
+    "packet_clientbound_online_music_playback_response": [
+      "container",
+      [
+        {
+          "name": "request_id",
+          "type": "lu32"
+        },
+        {
+          "name": "state",
+          "type": "string"
+        },
+        {
+          "name": "shared_metadata",
+          "type": "string"
+        },
+        {
+          "name": "playback_content",
+          "type": "string"
+        }
+      ]
+    ],
+    "packet_player_toggle_armor_visibility_request": [
+      "container",
+      [
+        {
+          "name": "hide_armor",
+          "type": "bool"
+        }
+      ]
+    ],
+    "packet_clientbound_music_playback_failure": [
+      "container",
+      [
+        {
+          "name": "failures",
+          "type": [
+            "array",
+            {
+              "countType": "varint",
+              "type": [
+                "container",
+                [
+                  {
+                    "name": "state",
+                    "type": "string"
+                  },
+                  {
+                    "name": "description",
+                    "type": "string"
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    ],
+    "packet_virtual_container_open": [
+      "container",
+      [
+        {
+          "name": "container_id",
+          "type": "u8"
+        },
+        {
+          "name": "session_id",
+          "type": "varint64"
+        },
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "slots",
+          "type": "ItemV4s"
+        }
+      ]
+    ],
+    "packet_virtual_container_close": [
+      "container",
+      [
+        {
+          "name": "session_id",
+          "type": "varint64"
+        },
+        {
+          "name": "kind",
+          "type": [
+            "mapper",
+            {
+              "type": "u8",
+              "mappings": {
+                "0": "request",
+                "1": "closed",
+                "2": "confirmed"
+              }
+            }
+          ]
+        },
+        {
+          "name": "cause",
+          "type": [
+            "mapper",
+            {
+              "type": "u8",
+              "mappings": {
+                "0": "unknown",
+                "1": "user_closed",
+                "2": "server_requested",
+                "3": "user_busy",
+                "4": "client_not_ready",
+                "5": "invalid_contents",
+                "6": "ui_creation_failed",
+                "7": "ui_cancelled"
+              }
             }
           ]
         }
