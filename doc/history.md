@@ -1,3 +1,15 @@
+## 3.120.0
+* [🎈 Add Minecraft bedrock 1.26.70 data (#1360)](https://github.com/PrismarineJS/minecraft-data/commit/e79b46f4fbaf53b15755f944463e7cd494742a64) (thanks @rom1504bot)
+* [Add 26.4.1-rc-1 to pc protocolVersions.json](https://github.com/PrismarineJS/minecraft-data/commit/3a951563d4c0a3c575cd3719dc358d623d625b88) (thanks @github-actions[bot])
+* [Add 26.4 to pc protocolVersions.json](https://github.com/PrismarineJS/minecraft-data/commit/dc5597dcd0ac36a9e5c89c69667c0e09708d5f91) (thanks @github-actions[bot])
+* [Add 26.4-rc-2 to pc protocolVersions.json](https://github.com/PrismarineJS/minecraft-data/commit/b5727cb861cc4f759d5c7d1857b18894a51d11b0) (thanks @github-actions[bot])
+* [Add 26.4-rc-1 to pc protocolVersions.json](https://github.com/PrismarineJS/minecraft-data/commit/0a9bada15dbbdf34f0d11f2a77b0586df02760f4) (thanks @github-actions[bot])
+* [Add 26.4-pre-3 to pc protocolVersions.json](https://github.com/PrismarineJS/minecraft-data/commit/4ecc57b6e92b5aa55040d7bb408795ee57eea866) (thanks @github-actions[bot])
+* [Add 26.4-pre-2 to pc protocolVersions.json](https://github.com/PrismarineJS/minecraft-data/commit/00cce56d0312a2d2d667a1a276e0a445fadc382c) (thanks @github-actions[bot])
+* [Add 26.4-pre-1 to pc protocolVersions.json](https://github.com/PrismarineJS/minecraft-data/commit/57dfcb6f904ad3ae60279285c7799705684dfa6c) (thanks @github-actions[bot])
+* [Add 26.4-snapshot-10 to pc protocolVersions.json](https://github.com/PrismarineJS/minecraft-data/commit/68c9e840e127858e9548b0d477b992202120dfaa) (thanks @github-actions[bot])
+* [Add 26.4-snapshot-7 to pc protocolVersions.json](https://github.com/PrismarineJS/minecraft-data/commit/9b995542ab4a17837dee785439954e43d031b33e) (thanks @github-actions[bot])
+
 ## 3.119.0
 * [pc: language.json from each version's own client, 1.8 - 1.18.2 (#1318)](https://github.com/PrismarineJS/minecraft-data/commit/e50ed33c52c4c4e9cbdb1b976d019d6d5b5f36e1) (thanks @Pix3lPirat3)
 * [Bedrock data for 1.16.1201-1.26.60 (#1335)](https://github.com/PrismarineJS/minecraft-data/commit/b43925ca90babfd63745de4bbcd84feb35c1b40c) (thanks @mc-zuri)
