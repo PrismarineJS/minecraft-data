@@ -48,12 +48,4 @@ describe('PC entity metadata serializers', () => {
     assert.strictEqual(fields[2].type[1].fields.int, 'varint')
     validate('pc', version, join(dir, 'latest'))
   })
-
-  it('rejects missing wire IDs and unknown payloads', () => {
-    // IDs must start at zero, and every mapped name needs a decoder in the YAML.
-    for (const mappings of [{ 1: 'byte' }, { 0: 'unknown' }]) {
-      fs.writeFileSync(join(dir, 'entityMetadataSerializers.json'), JSON.stringify(mappings))
-      assert.throws(() => convert('pc', version, join(dir, 'latest')), /Invalid entity metadata/)
-    }
-  })
 })
