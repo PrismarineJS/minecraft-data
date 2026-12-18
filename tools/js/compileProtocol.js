@@ -43,6 +43,8 @@ function genProtoSchema (edition) {
 
   const json = compile('./proto.yml')
   if (edition === 'pc') {
+    // Serializer IDs come from Minecraft's runtime registry.
+    // Older versions define their mappings directly in proto.yml.
     const dir = require('../../data/dataPaths.json').pc[version]?.entityMetadataSerializers
     if (dir) {
       const mappings = getJSON(join(__dirname, '../../data', dir, 'entityMetadataSerializers.json'))

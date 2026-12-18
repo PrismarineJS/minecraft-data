@@ -68,6 +68,8 @@ async function handle (ourPR, genPullNo, version, artifactURL, shouldPull) {
   // Commit the new dataPath
   fs.writeFileSync(join(root, 'data', 'dataPaths.json'), JSON.stringify(dataPaths, null, 2))
 
+  // Since 26.4, the generator emits entity metadata directly.
+  // Recompile the protocol when available to pick up the generated serializer IDs.
   if (fs.existsSync(join(versionArtifactsDir, 'entityMetadataSerializers.json'))) {
     const entities = JSON.parse(fs.readFileSync(join(versionArtifactsDir, 'entities.json'), 'utf8'))
     if (!entities.length || entities.some(e => !Array.isArray(e.metadataKeys) || !e.metadataKeys.length)) {
