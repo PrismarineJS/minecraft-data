@@ -1,6 +1,7 @@
 const fs = require('fs')
 const github = require('gh-helpers')()
 const { join } = require('path')
+const { convert } = require('../../tools/js/compileProtocol')
 const { extractPcEntityMetadata } = require('../../tools/js/extractPcEntityMetadata')
 const { exec, createInitialPR, getVersionBranch } = require('./utils')
 
@@ -67,11 +68,24 @@ async function handle (ourPR, genPullNo, version, artifactURL, shouldPull) {
   // Commit the new dataPath
   fs.writeFileSync(join(root, 'data', 'dataPaths.json'), JSON.stringify(dataPaths, null, 2))
 
-  try {
-    process.chdir(join(__dirname, '../../tools/js'))
-    extractPcEntityMetadata(version, version, { write: true, cloneIfMissing: true })
-  } catch (e) {
-    console.log('Failed to extract PC entity metadata', e)
+  // Since 26.4, the generator emits entity metadata directly.
+  // Recompile the protocol when available to pick up the generated serializer IDs.
+  if (fs.existsSync(join(versionArtifactsDir, 'entityMetadataSerializers.json'))) {
+    const entities = JSON.parse(fs.readFileSync(join(versionArtifactsDir, 'entities.json'), 'utf8'))
+    if (!entities.length || entities.some(e => !Array.isArray(e.metadataKeys) || !e.metadataKeys.length)) {
+      throw new Error('Generated entity metadata keys are incomplete')
+    }
+    // The first artifacts may arrive before the version has a protocol.
+    if (dataPath.proto && dataPath.protocol === 'pc/' + version && fs.existsSync(join(destDir, 'protocol.json'))) {
+      convert('pc', version, join(root, 'data', dataPath.proto))
+    }
+  } else {
+    try {
+      process.chdir(join(__dirname, '../../tools/js'))
+      extractPcEntityMetadata(version, version, { write: true, cloneIfMissing: true })
+    } catch (e) {
+      console.log('Failed to extract PC entity metadata', e)
+    }
   }
 
   // Now, we need to commit the changes

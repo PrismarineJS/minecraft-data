@@ -11,12 +11,12 @@ function getJSON (path) {
 }
 
 // Parse the YML files and turn to JSON
-function genProtoSchema (createPacketMap) {
+function genProtoSchema (edition) {
   // Create the packet_map.yml from proto.yml
   const parsed = parse('./proto.yml')
   const version = parsed['!version']
 
-  if (createPacketMap) {
+  if (edition === 'bedrock') {
     // On bedrock the packet maps are created automatically here
     const packets = []
     for (const key in parsed) {
@@ -42,6 +42,21 @@ function genProtoSchema (createPacketMap) {
   }
 
   const json = compile('./proto.yml')
+  if (edition === 'pc') {
+    // Serializer IDs come from Minecraft's runtime registry.
+    // Older versions define their mappings directly in proto.yml.
+    const dir = require('../../data/dataPaths.json').pc[version]?.entityMetadataSerializers
+    if (dir) {
+      const mappings = getJSON(join(__dirname, '../../data', dir, 'entityMetadataSerializers.json'))
+      const fields = json.types.entityMetadataEntry[1]
+      const payloads = fields.find(field => field.name === 'value').type[1].fields
+      const names = Object.values(mappings)
+      if (!names.length || names.some((name, id) => mappings[id] !== name || !Object.hasOwn(payloads, name))) {
+        throw new Error(`Invalid entity metadata serializer IDs or missing payloads for PC ${version}`)
+      }
+      fields.find(field => field.name === 'type').type = ['mapper', { type: 'varint', mappings }]
+    }
+  }
   fs.rmSync('./packet_map.yml', { force: true }) // temp file
   return [version, json]
 }
@@ -61,7 +76,7 @@ function visitor (key, value) {
 
 function convert (edition, ver, path) {
   process.chdir(path || join(__dirname, `../../data/${edition}/${ver}`))
-  const [version, json] = genProtoSchema(edition === 'bedrock')
+  const [version, json] = genProtoSchema(edition)
   fs.mkdirSync(`../${version}`, { recursive: true })
   if (edition === 'bedrock') {
     fs.writeFileSync(`../${version}/protocol.json`, JSON.stringify({ types: json }, visitor, 2))
@@ -74,7 +89,7 @@ function convert (edition, ver, path) {
 function validate (edition, ver, path) {
   process.chdir(path || join(__dirname, `../../data/${edition}/${ver}`))
   // console.log(process.cwd())
-  const [version, json] = genProtoSchema(edition === 'bedrock')
+  const [version, json] = genProtoSchema(edition)
 
   if (path.endsWith('latest')) {
     if (fs.existsSync(join(__dirname, `../../data/${edition}/${version}/proto.yml`))) {
@@ -99,8 +114,8 @@ function validate (edition, ver, path) {
   return version
 }
 
-const dataPaths = require('../../data/dataPaths.json')
 function all (fn) {
+  const dataPaths = require('../../data/dataPaths.json')
   for (const edition in dataPaths) {
     const versions = dataPaths[edition]
     for (const versionId in versions) {
