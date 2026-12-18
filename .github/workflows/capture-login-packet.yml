@@ -1,0 +1,61 @@
+name: Capture pc loginPacket
+
+# When the latest pc version has no loginPacket of its own, log in to a vanilla server with minecraft-protocol
+# and commit the login packet it sends. It succeeds once the version's protocol can log in to vanilla.
+on:
+  push:
+    branches: [ 'pc_*' ]
+  workflow_dispatch:
+    inputs:
+      nmp:
+        description: 'minecraft-protocol to log in with, as an npm install spec'
+        default: 'github:PrismarineJS/node-minecraft-protocol'
+
+concurrency: capture-login-packet-${{ github.ref }}
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        token: ${{ secrets.PAT_PASSWORD }}
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+    - name: Find the latest pc version without its own loginPacket
+      id: version
+      run: |
+        node -e "
+          const version = require('./data/pc/common/versions.json').at(-1)
+          if (require('./data/dataPaths.json').pc[version].loginPacket === 'pc/' + version) process.exit()
+          fetch('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json').then(res => res.json())
+            .then(manifest => fetch(manifest.versions.find(v => v.id === version).url)).then(res => res.json())
+            .then(meta => require('fs').appendFileSync(process.env.GITHUB_OUTPUT, 'version=' + version + '\njava=' + meta.javaVersion.majorVersion + '\n'))
+        "
+    - uses: actions/setup-java@v4
+      if: steps.version.outputs.version
+      with:
+        distribution: temurin
+        java-version: ${{ steps.version.outputs.java }}
+    - name: Install minecraft-protocol, loading this checkout's data
+      if: steps.version.outputs.version
+      working-directory: tools/js
+      env:
+        NMP: ${{ inputs.nmp || 'github:PrismarineJS/node-minecraft-protocol' }}
+      run: |
+        npm install --no-save minecraft-wrap "$NMP"
+        cd "$(node -p "path.dirname(require.resolve('minecraft-data/package.json', { paths: [require.resolve('minecraft-protocol')] }))")"
+        rm -rf minecraft-data && ln -s "$GITHUB_WORKSPACE" minecraft-data && node bin/generate_data.js
+    - name: Capture
+      if: steps.version.outputs.version
+      working-directory: tools/js
+      run: node captureLoginPacket.js ${{ steps.version.outputs.version }}
+    - name: Commit
+      if: steps.version.outputs.version
+      run: |
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        git add data
+        git commit -m '[Auto] Capture pc ${{ steps.version.outputs.version }} loginPacket from a vanilla server'
+        git push

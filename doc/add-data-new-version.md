@@ -23,7 +23,7 @@ For bedrock edition see [bedrock.md](bedrock.md)
 | blockLoot.json | No | Use [minecraft-jar-extractor][11] | Extractor can be very be tempermental at times
 | entityLoot.json | No |  Use [minecraft-jar-extractor][11] | Extractor can be very be tempermental at times
 | mapIcons.json | No | Icons data can be found in the Minecraft source directly. Alternatively you might be able to look up the icons from the following page on the [Minecraft wiki][7] or from [wiki.vg][8]. | [minecraft-data pr mapIcons][9] | 
-| loginPacket.json | Yes | Running tests on [node-minecraft-protocol][10] |
+| loginPacket.json | Yes | The capture-login-packet workflow runs `tools/js/captureLoginPacket.js` on pushes to `pc_*` branches, logging in to a vanilla server with [node-minecraft-protocol][10] | It commits once the version's protocol can log in to vanilla |
 | sounds.json | Yes | Use [minecraft-data-generator-server][2] | Make sure to check the packets that use this and the friendlybytebuffer functions to check if an offset is needed in the generator code.
 | foods.json| Yes | Use [minecraft-data-generator-server][2] | move file obtained with [minecraft-data-generator-server][2] to the correct location and run `extractPcFoods.js` script located in `tools/js`|
 
