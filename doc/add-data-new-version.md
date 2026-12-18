@@ -20,8 +20,8 @@ For bedrock edition see [bedrock.md](bedrock.md)
 | enchantments.json | Yes  | Use [minecraft-data-generator-server][2] |
 | language.json | Yes | Use [minecraft-data-generator-server][2] |
 | particles.json | Yes | Use [minecraft-data-generator-server][2] |
-| blockLoot.json | No | Use [minecraft-jar-extractor][11] | Extractor can be very be tempermental at times
-| entityLoot.json | No |  Use [minecraft-jar-extractor][11] | Extractor can be very be tempermental at times
+| blockLoot.json | Yes | Use [minecraft-data-generator-server][2] | Generated from 26.4; earlier versions came from [minecraft-jar-extractor][11] |
+| entityLoot.json | Yes | Use [minecraft-data-generator-server][2] | Generated from 26.4; earlier versions came from [minecraft-jar-extractor][11] |
 | mapIcons.json | No | Icons data can be found in the Minecraft source directly. Alternatively you might be able to look up the icons from the following page on the [Minecraft wiki][7] or from [wiki.vg][8]. | [minecraft-data pr mapIcons][9] | 
 | loginPacket.json | Yes | The capture-login-packet workflow runs `tools/js/captureLoginPacket.js` on pushes to `pc_*` branches, logging in to a vanilla server with [node-minecraft-protocol][10] | It commits once the version's protocol can log in to vanilla |
 | sounds.json | Yes | Use [minecraft-data-generator-server][2] | Make sure to check the packets that use this and the friendlybytebuffer functions to check if an offset is needed in the generator code.
