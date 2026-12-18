@@ -1,7 +1,7 @@
 const fs = require('fs')
 const github = require('gh-helpers')()
 const { join } = require('path')
-const { applyPcEntityMetadata, serializerFile } = require('../../tools/js/applyPcEntityMetadata')
+const { applyPcEntityMetadata } = require('../../tools/js/compileProtocol')
 const { extractPcEntityMetadata } = require('../../tools/js/extractPcEntityMetadata')
 const { exec, createInitialPR, getVersionBranch } = require('./utils')
 
@@ -54,6 +54,7 @@ async function handle (ourPR, genPullNo, version, artifactURL, shouldPull) {
 
   // Now copy artifacts/${version}/*.json to data/pc/$version/*.json
   const versionArtifactsDir = join(artifactsDir, version)
+  const serializerFile = 'entityMetadataSerializers.json'
   for (const file of fs.readdirSync(versionArtifactsDir)) {
     if (file.endsWith('.json') && file !== serializerFile) {
       const src = join(versionArtifactsDir, file)
@@ -68,14 +69,24 @@ async function handle (ourPR, genPullNo, version, artifactURL, shouldPull) {
   // Commit the new dataPath
   fs.writeFileSync(join(root, 'data', 'dataPaths.json'), JSON.stringify(dataPaths, null, 2))
 
-  applyPcEntityMetadata(versionArtifactsDir, destDir, join(root, 'data', dataPath.proto || ''), version, () => {
+  const serializers = join(versionArtifactsDir, serializerFile)
+  if (fs.existsSync(serializers)) {
+    const entities = JSON.parse(fs.readFileSync(join(versionArtifactsDir, 'entities.json'), 'utf8'))
+    if (!entities.length || entities.some(e => !Array.isArray(e.metadataKeys) || !e.metadataKeys.length)) {
+      throw new Error('Generated entity metadata keys are incomplete')
+    }
+    // The first artifacts may arrive before the version has a protocol.
+    if (dataPath.proto && fs.existsSync(join(destDir, 'protocol.json'))) {
+      applyPcEntityMetadata(join(root, 'data', dataPath.proto), version, JSON.parse(fs.readFileSync(serializers, 'utf8')))
+    }
+  } else {
     try {
       process.chdir(join(__dirname, '../../tools/js'))
       extractPcEntityMetadata(version, version, { write: true, cloneIfMissing: true })
     } catch (e) {
       console.log('Failed to extract PC entity metadata', e)
     }
-  })
+  }
 
   // Now, we need to commit the changes
   exec('git', ['config', 'user.name', 'github-actions[bot]'])

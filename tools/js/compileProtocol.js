@@ -99,8 +99,38 @@ function validate (edition, ver, path) {
   return version
 }
 
-const dataPaths = require('../../data/dataPaths.json')
+function updateSerializerList (yaml, version, mappings) {
+  const names = Object.values(mappings)
+  if (!names.length || names.some((name, id) => mappings[id] !== name || !/^[a-z0-9_]+$/.test(name))) {
+    throw new Error('Invalid entity metadata serializer mappings')
+  }
+
+  // Only replace the wire ID list. Payload definitions stay in proto.yml.
+  const header = '   entityMetadataEntry:\n      key: u8\n      type: varint =>\n'
+  const [before, entry, extra] = yaml.split(header)
+  if (!yaml.startsWith(`!version: ${version}\n`) || !entry || extra !== undefined) {
+    throw new Error(`Unexpected entity metadata mapper for ${version}`)
+  }
+  const lines = entry.split('\n')
+  const end = lines.findIndex(line => !line.startsWith('      - '))
+  if (end <= 0 || lines[end] !== '      value: type ?') {
+    throw new Error(`Unexpected entity metadata payload for ${version}`)
+  }
+  lines.splice(0, end, ...names.map(name => `      - ${name}`))
+  return before + header + lines.join('\n')
+}
+
+function applyPcEntityMetadata (protoDir, version, mappings) {
+  const path = join(protoDir, 'proto.yml')
+  const yaml = fs.readFileSync(path, 'utf8')
+  const updated = updateSerializerList(yaml, version, mappings)
+  if (updated === yaml) return
+  fs.writeFileSync(path, updated)
+  convert('pc', version, protoDir)
+}
+
 function all (fn) {
+  const dataPaths = require('../../data/dataPaths.json')
   for (const edition in dataPaths) {
     const versions = dataPaths[edition]
     for (const versionId in versions) {
@@ -122,4 +152,4 @@ if (!module.parent) {
   }
 }
 
-module.exports = { convert, validate, all }
+module.exports = { convert, validate, all, applyPcEntityMetadata, updateSerializerList }
