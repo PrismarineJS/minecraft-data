@@ -10,7 +10,7 @@ For bedrock edition see [bedrock.md](bedrock.md)
 | entities.json | Yes | Use [minecraft-data-generator-server][2]  and run `extractPcEntityMetadata.js` script in tools/js to generate entity metadata in entities.json and protocol.json |
 | recipes.json | Yes | Use [minecraft-data-generator-server][2] for 1.10.2 to 1.12.2; for 1.13+ use [Burger][12], then use [burger-extractor][13] | 1.13+ should eventually be changed to native data generators |
 | blockCollisionShapes.json | Yes | Use [minecraft-data-generator-server][2] |
-| commands.json | No? |Use [mc-data-command-generator][3] | Link to jar files have to be manually added |
+| commands.json | Yes | Use [minecraft-data-generator-server][2] | Generated from 26.4; earlier versions came from [mc-data-command-generator][3] or vanilla's commands report |
 | biomes.json | Yes | Use [minecraft-data-generator-server][2] |
 | instruments | Yes | Use [minecraft-data-generator-server][2] |
 | materials.json | Yes | Use [minecraft-data-generator-server][2] |
