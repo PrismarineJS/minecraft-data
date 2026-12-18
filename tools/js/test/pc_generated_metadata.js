@@ -1,30 +1,52 @@
 /* eslint-env mocha */
 const assert = require('assert')
-const { updateSerializerList } = require('../compileProtocol')
+const fs = require('fs')
+const { tmpdir } = require('os')
+const { join, relative } = require('path')
+const { convert, validate } = require('../compileProtocol')
+const { pc } = require('../../../data/dataPaths.json')
 
-describe('generated PC entity metadata', () => {
-  const yaml = `!version: 26.4
+describe('PC entity metadata serializers', () => {
+  const version = 'test-serializers'
+  const cwd = process.cwd()
+  let dir
+
+  beforeEach(() => {
+    dir = fs.mkdtempSync(join(tmpdir(), 'mc-serializers-'))
+    fs.mkdirSync(join(dir, 'latest'))
+    fs.writeFileSync(join(dir, 'latest/proto.yml'), `!version: ${version}
 ^types:
    entityMetadataEntry:
       key: u8
-      type: varint =>
-      - int
-      - byte
+      type: varint
       value: type ?
          if byte: i8
          if int: varint
-`
-  const mappings = { 0: 'byte', 1: 'int' }
-
-  it('updates only the serializer order and is idempotent', () => {
-    const updated = updateSerializerList(yaml, '26.4', mappings)
-    assert.strictEqual(updated, yaml.replace('- int\n      - byte', '- byte\n      - int'))
-    assert.strictEqual(updateSerializerList(updated, '26.4', mappings), updated)
+`)
+    pc[version] = { entityMetadataSerializers: relative(join(__dirname, '../../../data'), dir) }
   })
 
-  it('rejects missing wire IDs and mismatched protocols', () => {
-    assert.throws(() => updateSerializerList(yaml, '26.4', { 1: 'int' }), /Invalid/)
-    assert.throws(() => updateSerializerList(yaml, '26.5', mappings), /Unexpected/)
-    assert.throws(() => updateSerializerList(yaml.replace('value:', 'other:'), '26.4', mappings), /Unexpected/)
+  afterEach(() => {
+    process.chdir(cwd)
+    delete pc[version]
+    fs.rmSync(dir, { recursive: true, force: true })
+  })
+
+  it('uses dataPaths for both compilation and validation', () => {
+    const mappings = { 0: 'int', 1: 'byte' }
+    fs.writeFileSync(join(dir, 'entityMetadataSerializers.json'), JSON.stringify(mappings))
+    convert('pc', version, join(dir, 'latest'))
+    const protocol = JSON.parse(fs.readFileSync(join(dir, version, 'protocol.json')))
+    const fields = protocol.types.entityMetadataEntry[1]
+    assert.deepStrictEqual(fields[1].type, ['mapper', { type: 'varint', mappings }])
+    assert.strictEqual(fields[2].type[1].fields.int, 'varint')
+    validate('pc', version, join(dir, 'latest'))
+  })
+
+  it('rejects missing wire IDs and unknown payloads', () => {
+    for (const mappings of [{ 1: 'byte' }, { 0: 'unknown' }]) {
+      fs.writeFileSync(join(dir, 'entityMetadataSerializers.json'), JSON.stringify(mappings))
+      assert.throws(() => convert('pc', version, join(dir, 'latest')), /Invalid entity metadata/)
+    }
   })
 })

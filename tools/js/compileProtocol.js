@@ -11,12 +11,12 @@ function getJSON (path) {
 }
 
 // Parse the YML files and turn to JSON
-function genProtoSchema (createPacketMap) {
+function genProtoSchema (edition) {
   // Create the packet_map.yml from proto.yml
   const parsed = parse('./proto.yml')
   const version = parsed['!version']
 
-  if (createPacketMap) {
+  if (edition === 'bedrock') {
     // On bedrock the packet maps are created automatically here
     const packets = []
     for (const key in parsed) {
@@ -42,6 +42,19 @@ function genProtoSchema (createPacketMap) {
   }
 
   const json = compile('./proto.yml')
+  if (edition === 'pc') {
+    const dir = require('../../data/dataPaths.json').pc[version]?.entityMetadataSerializers
+    if (dir) {
+      const mappings = getJSON(join(__dirname, '../../data', dir, 'entityMetadataSerializers.json'))
+      const fields = json.types.entityMetadataEntry[1]
+      const payloads = fields.find(field => field.name === 'value').type[1].fields
+      const names = Object.values(mappings)
+      if (!names.length || names.some((name, id) => mappings[id] !== name || !Object.hasOwn(payloads, name))) {
+        throw new Error(`Invalid entity metadata serializer IDs or missing payloads for PC ${version}`)
+      }
+      fields.find(field => field.name === 'type').type = ['mapper', { type: 'varint', mappings }]
+    }
+  }
   fs.rmSync('./packet_map.yml', { force: true }) // temp file
   return [version, json]
 }
@@ -61,7 +74,7 @@ function visitor (key, value) {
 
 function convert (edition, ver, path) {
   process.chdir(path || join(__dirname, `../../data/${edition}/${ver}`))
-  const [version, json] = genProtoSchema(edition === 'bedrock')
+  const [version, json] = genProtoSchema(edition)
   fs.mkdirSync(`../${version}`, { recursive: true })
   if (edition === 'bedrock') {
     fs.writeFileSync(`../${version}/protocol.json`, JSON.stringify({ types: json }, visitor, 2))
@@ -74,7 +87,7 @@ function convert (edition, ver, path) {
 function validate (edition, ver, path) {
   process.chdir(path || join(__dirname, `../../data/${edition}/${ver}`))
   // console.log(process.cwd())
-  const [version, json] = genProtoSchema(edition === 'bedrock')
+  const [version, json] = genProtoSchema(edition)
 
   if (path.endsWith('latest')) {
     if (fs.existsSync(join(__dirname, `../../data/${edition}/${version}/proto.yml`))) {
@@ -97,36 +110,6 @@ function validate (edition, ver, path) {
 
   // console.log('ok', `../${version}/protocol.json`)
   return version
-}
-
-function updateSerializerList (yaml, version, mappings) {
-  const names = Object.values(mappings)
-  if (!names.length || names.some((name, id) => mappings[id] !== name || !/^[a-z0-9_]+$/.test(name))) {
-    throw new Error('Invalid entity metadata serializer mappings')
-  }
-
-  // Only replace the wire ID list. Payload definitions stay in proto.yml.
-  const header = '   entityMetadataEntry:\n      key: u8\n      type: varint =>\n'
-  const [before, entry, extra] = yaml.split(header)
-  if (!yaml.startsWith(`!version: ${version}\n`) || !entry || extra !== undefined) {
-    throw new Error(`Unexpected entity metadata mapper for ${version}`)
-  }
-  const lines = entry.split('\n')
-  const end = lines.findIndex(line => !line.startsWith('      - '))
-  if (end <= 0 || lines[end] !== '      value: type ?') {
-    throw new Error(`Unexpected entity metadata payload for ${version}`)
-  }
-  lines.splice(0, end, ...names.map(name => `      - ${name}`))
-  return before + header + lines.join('\n')
-}
-
-function applyPcEntityMetadata (protoDir, version, mappings) {
-  const path = join(protoDir, 'proto.yml')
-  const yaml = fs.readFileSync(path, 'utf8')
-  const updated = updateSerializerList(yaml, version, mappings)
-  if (updated === yaml) return
-  fs.writeFileSync(path, updated)
-  convert('pc', version, protoDir)
 }
 
 function all (fn) {
@@ -152,4 +135,4 @@ if (!module.parent) {
   }
 }
 
-module.exports = { convert, validate, all, applyPcEntityMetadata, updateSerializerList }
+module.exports = { convert, validate, all }
