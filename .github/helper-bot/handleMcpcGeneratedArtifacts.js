@@ -1,6 +1,7 @@
 const fs = require('fs')
 const github = require('gh-helpers')()
 const { join } = require('path')
+const { applyPcEntityMetadata, serializerFile } = require('../../tools/js/applyPcEntityMetadata')
 const { extractPcEntityMetadata } = require('../../tools/js/extractPcEntityMetadata')
 const { exec, createInitialPR, getVersionBranch } = require('./utils')
 
@@ -54,7 +55,7 @@ async function handle (ourPR, genPullNo, version, artifactURL, shouldPull) {
   // Now copy artifacts/${version}/*.json to data/pc/$version/*.json
   const versionArtifactsDir = join(artifactsDir, version)
   for (const file of fs.readdirSync(versionArtifactsDir)) {
-    if (file.endsWith('.json')) {
+    if (file.endsWith('.json') && file !== serializerFile) {
       const src = join(versionArtifactsDir, file)
       const dest = join(destDir, file)
       fs.mkdirSync(destDir, { recursive: true })
@@ -67,12 +68,14 @@ async function handle (ourPR, genPullNo, version, artifactURL, shouldPull) {
   // Commit the new dataPath
   fs.writeFileSync(join(root, 'data', 'dataPaths.json'), JSON.stringify(dataPaths, null, 2))
 
-  try {
-    process.chdir(join(__dirname, '../../tools/js'))
-    extractPcEntityMetadata(version, version, { write: true, cloneIfMissing: true })
-  } catch (e) {
-    console.log('Failed to extract PC entity metadata', e)
-  }
+  applyPcEntityMetadata(versionArtifactsDir, destDir, join(root, 'data', dataPath.proto || ''), version, () => {
+    try {
+      process.chdir(join(__dirname, '../../tools/js'))
+      extractPcEntityMetadata(version, version, { write: true, cloneIfMissing: true })
+    } catch (e) {
+      console.log('Failed to extract PC entity metadata', e)
+    }
+  })
 
   // Now, we need to commit the changes
   exec('git', ['config', 'user.name', 'github-actions[bot]'])
