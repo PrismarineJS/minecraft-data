@@ -8,7 +8,7 @@ For bedrock edition see [bedrock.md](bedrock.md)
 | blocks.json | Yes | Use [minecraft-data-generator-server][2] |
 | items.json | Yes | Use [minecraft-data-generator-server][2] |
 | entities.json | Yes | Use [minecraft-data-generator](https://github.com/PrismarineJS/minecraft-data-generator). Older artifacts use `extractPcEntityMetadata.js` for metadata keys. |
-| entityMetadataSerializers.json | Yes | Generated for PC 26.4 and later. Register it in `dataPaths.json` and run `npm run build` in `tools/js`. | The compiler uses the generated wire IDs for `entityMetadataEntry.type`. In `proto.yml`, use `type: varint` and keep the payload definitions under `value: type ?`. |
+| metadata/entityMetadataSerializers.json | Yes | Generated for PC 26.4 and later. Commit it alongside the version data, leave it out of `dataPaths.json` and run `npm run build` in `tools/js`. | The compiler uses the generated wire IDs for `entityMetadataEntry.type`. In `proto.yml`, use `type: varint` and keep the payload definitions under `value: type ?`. |
 | recipes.json | Yes | Use [minecraft-data-generator-server][2] for 1.10.2 to 1.12.2; for 1.13+ use [Burger][12], then use [burger-extractor][13] | 1.13+ should eventually be changed to native data generators |
 | blockCollisionShapes.json | Yes | Use [minecraft-data-generator-server][2] |
 | commands.json | No? |Use [mc-data-command-generator][3] | Link to jar files have to be manually added |

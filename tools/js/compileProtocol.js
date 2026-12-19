@@ -45,9 +45,14 @@ function genProtoSchema (edition) {
   if (edition === 'pc') {
     // Serializer IDs come from Minecraft's runtime registry.
     // Older versions define their mappings directly in proto.yml.
-    const dir = require('../../data/dataPaths.json').pc[version]?.entityMetadataSerializers
-    if (dir) {
-      const mappings = getJSON(join(__dirname, '../../data', dir, 'entityMetadataSerializers.json'))
+    const serializers = join('..', String(version), 'metadata', 'entityMetadataSerializers.json')
+    if (fs.existsSync(serializers)) {
+      const mappings = getJSON(serializers)
+      const Ajv = require('ajv')
+      const validator = new Ajv()
+      if (!validator.validate(require('../../schemas/entityMetadataSerializers_schema.json'), mappings)) {
+        throw new Error(`Invalid PC ${version} serializer metadata: ${validator.errorsText()}`)
+      }
       const fields = json.types.entityMetadataEntry[1]
       const payloads = fields.find(field => field.name === 'value').type[1].fields
       const names = Object.values(mappings)

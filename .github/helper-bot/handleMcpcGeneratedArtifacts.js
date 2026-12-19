@@ -70,7 +70,10 @@ async function handle (ourPR, genPullNo, version, artifactURL, shouldPull) {
 
   // Since 26.4, the generator emits entity metadata directly.
   // Recompile the protocol when available to pick up the generated serializer IDs.
-  if (fs.existsSync(join(versionArtifactsDir, 'entityMetadataSerializers.json'))) {
+  const serializers = join('metadata', 'entityMetadataSerializers.json')
+  if (fs.existsSync(join(versionArtifactsDir, serializers))) {
+    fs.mkdirSync(join(destDir, 'metadata'), { recursive: true })
+    fs.copyFileSync(join(versionArtifactsDir, serializers), join(destDir, serializers))
     const entities = JSON.parse(fs.readFileSync(join(versionArtifactsDir, 'entities.json'), 'utf8'))
     if (!entities.length || entities.some(e => !Array.isArray(e.metadataKeys) || !e.metadataKeys.length)) {
       throw new Error('Generated entity metadata keys are incomplete')
