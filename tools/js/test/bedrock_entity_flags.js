@@ -34,7 +34,9 @@ const NUMBERS = {
   rotation_locked_to_vehicle: { 865: 126 },
   uses_legacy_friction: { 975: 127 },
   uses_uniform_air_drag: { 975: 128 },
-  nameplate_depth_tested: { 975: 129 }
+  nameplate_depth_tested: { 975: 129 },
+  // Mojang gives this one no number: it is the only flag protocol 2168 adds, after 129
+  not_pickable_from_inside: { 2168: 130 }
 }
 
 function numberIn (since, protocol) {
@@ -60,6 +62,12 @@ describe('bedrock entity flags', () => {
       for (const [flag, since] of Object.entries(NUMBERS)) {
         if (flag in numbers) assert.strictEqual(numbers[flag], numberIn(since, protocol), flag)
       }
+
+      // The third group comes under metadata key 139, which protocol 975 added
+      const [key, , value] = types.MetadataDictionary[1].type[1].filter(field => field.name !== 'legacy_type')
+      const third = protocol >= 975
+      assert.strictEqual(key.type[1].mappings[139], third ? 'flags_extended_2' : undefined, 'metadata key 139')
+      assert.strictEqual(value.type[1].fields.flags_extended_2, third ? 'MetadataFlags3' : undefined, 'flags_extended_2')
     })
   }
 })
