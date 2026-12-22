@@ -358,11 +358,8 @@ MetadataDictionary: []varint
       136: aim_assist_priority_preset_id
       137: aim_assist_priority_category_id
       138: aim_assist_priority_actor_id
-      139: arrow_shooter_id
-      140: firework_direction
-      141: firework_shooter_id
-      142: reserved_139
-      143: nameplate_render_distance_max
+      139: flags_extended_2
+      140: nameplate_render_distance_max
    type: varint =>
       0: byte
       1: short
@@ -376,6 +373,7 @@ MetadataDictionary: []varint
    value: key ?
       if flags: MetadataFlags1
       if flags_extended: MetadataFlags2
+      if flags_extended_2: MetadataFlags3
       if seat_third_person_camera_radius: lf32
       if seat_camera_relax_distance_smoothing: lf32
       default: type ?
@@ -456,8 +454,7 @@ MetadataFlags1: [ "bitflags", {
       "laying_egg",
       "rider_can_pick", #???
       "transition_sitting",
-      "eating",
-      "laying_down"
+      "eating"
    ]
 }]
 
@@ -465,6 +462,7 @@ MetadataFlags2: [ "bitflags", {
    "type": "zigzag64", 
    "big": true,
    "flags": [
+      "laying_down",
       "sneezing",
       "trusting",
       "rolling",
@@ -496,7 +494,7 @@ MetadataFlags2: [ "bitflags", {
       "celebrating",
       "admiring",
       "celebrating_special",
-      "unknown95",               # 95
+      "unknown95",               # OUT_OF_CONTROL
       "ram_attack",
       "playing_dead",
       "in_ascendable_block",
@@ -527,7 +525,15 @@ MetadataFlags2: [ "bitflags", {
       "body_rotation_always_follows_head",
       "can_use_vertical_movement_action",
       "rotation_locked_to_vehicle",
-      "uses_legacy_friction",
+      "uses_legacy_friction"
+   ]
+}]
+
+# The next 64 flags, from number 128 on. Sent since 1.26.20.
+MetadataFlags3: [ "bitflags", {
+   "type": "zigzag64", 
+   "big": true,
+   "flags": [
       "uses_uniform_air_drag",
       "nameplate_depth_tested"
    ]
