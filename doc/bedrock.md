@@ -2,8 +2,8 @@
 
 ### Generated data
 
-Starting with 1.16.201, `blocks.json`, `blockStates.json`, `blockCollisionShapes.json`, `materials.json`, and `items.json`
-are generated directly from Bedrock Dedicated Server data, rather than adapted from Java Edition data:
+Starting with 1.16.201, `blocks.json`, `blockStates.json`, `blockCollisionShapes.json`, `materials.json`, `items.json`,
+`entities.json`, and `effects.json` are generated directly from Bedrock Dedicated Server data, rather than adapted from Java Edition data:
 
 * [bedrock-data-generator][4] converts the extracted bedrock server data into minecraft-data files for each supported version   and updates `dataPaths.json`. If a file's contents match those of the previous version, its path points to the existing file instead of storing a duplicate. Each generated data commit records the source bedrock-data commit and the generator run that produced it.
 
@@ -12,6 +12,12 @@ are generated directly from Bedrock Dedicated Server data, rather than adapted f
 `componentBased` corresponds to the registry entry's `component_based` field. Starting with 1.21.60, `version` and
 `nbt` are also preserved from the registry entry. These fields allow the item registry to be reconstructed, although
 the server's original item order is not preserved.
+
+`entities.json` lists every entity the server sends in the `available_entity_identifiers` packet. An entity's
+`internalId` is its numeric type, and `width`, `height`, `type`, and `category` come from its definition in the vanilla
+behavior packs. Sizes are `null` for the few entities whose definition has none, such as `item` and `shulker`.
+`entities.json` and `effects.json` are not among the generator's default files: name them when generating
+(`pnpm generate entities effects`).
 
 Data is generated for every minecraft-data version from 1.16.201 through 1.26.51. Versions 0.14, 0.15, and 1.0 have
 no dedicated server and retain their existing files.
@@ -48,7 +54,7 @@ File name | Available? | How to obtain | Notes
 protocol.json | ✔ | Updated manually | Work in progress.
 blocks.json | ✔ | [bedrock-data-generator][4] starting with 1.16.201; bedrock-extractor for earlier versions | &nbsp;
 items.json | ✔ | [bedrock-data-generator][4] starting with 1.16.201; bedrock-extractor for earlier versions | Each build's item registry: runtime IDs, `componentBased`, and, starting with 1.21.60, `version` and `nbt`.
-entities.json | ✔ | bedrock-extractor | &nbsp;
+entities.json | ✔ | [bedrock-data-generator][4] starting with 1.16.201 (what each build sends in `available_entity_identifiers`) | &nbsp;
 recipes.json | ✔ | bedrock-protocol dumper | The new schema adds furnace and other special recipes. It supports multiple outputs and ingredients with damage values and specific counts.
 blockCollisionShapes.json | ✔ | [bedrock-data-generator][4] starting with 1.16.201 (each build's collision boxes); Java Edition data for earlier versions | Block names map to a single shape ID or an array of shape IDs indexed by block state. For an array entry, the block state ID is `minStateId + array index`, allowing each state to have a different collision shape.
 commands.json | ❌ | bedrock-protocol + dumper | Requires a custom schema; the current Java Edition schema is too low-level.
@@ -57,7 +63,7 @@ instruments | ✔ | Obtained manually | &nbsp;
 materials.json | ✔ | [bedrock-data-generator][4] starting with 1.16.201 (which blocks each item can dig and at what speed); Java Edition data for earlier versions | &nbsp;
 windows.json | ✔ | Obtained manually through a proxy | &nbsp;
 version.json | ✔ | bedrock-protocol |
-effects.json | ❌ | Java Edition data | &nbsp;
+effects.json | ✔ | [bedrock-data-generator][4] starting with 1.16.201 | Bedrock numbers its effects differently from Java Edition from 24 on.
 enchantments.json | ✔ | bedrock-extractor (via Geyser, using Java Edition data) | &nbsp;
 language.json | ✔ | [extract-minecraft-lang][3] (extracted from the dedicated server) | &nbsp;
 particles.json | 🔵 | bedrock-protocol documentation | IDs are handled by the protocol and are not needed here.
