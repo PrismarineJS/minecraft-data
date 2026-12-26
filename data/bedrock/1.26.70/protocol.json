@@ -2488,7 +2488,7 @@
         },
         {
           "name": "option_id",
-          "type": "zigzag32"
+          "type": "varint"
         }
       ]
     ],
@@ -2642,7 +2642,9 @@
               "type": "varint",
               "mappings": {
                 "0": "invalid",
-                "1": "name"
+                "1": "name",
+                "2": "molang",
+                "3": "item_tag"
               }
             }
           ]
@@ -2652,33 +2654,64 @@
           "type": "u8"
         },
         {
+          "name": "name",
+          "type": [
+            "switch",
+            {
+              "compareTo": "type",
+              "fields": {
+                "name": "string"
+              },
+              "default": "void"
+            }
+          ]
+        },
+        {
           "anon": true,
           "type": [
             "switch",
             {
               "compareTo": "type",
               "fields": {
-                "invalid": "void"
-              },
-              "default": [
-                "container",
-                [
-                  {
-                    "name": "name",
-                    "type": "string"
-                  },
-                  {
-                    "name": "metadata",
-                    "type": "zigzag32"
-                  }
+                "name": [
+                  "container",
+                  [
+                    {
+                      "name": "metadata",
+                      "type": "zigzag32"
+                    }
+                  ]
+                ],
+                "molang": [
+                  "container",
+                  [
+                    {
+                      "name": "expression",
+                      "type": "string"
+                    },
+                    {
+                      "name": "version",
+                      "type": "li16"
+                    }
+                  ]
+                ],
+                "item_tag": [
+                  "container",
+                  [
+                    {
+                      "name": "tag",
+                      "type": "string"
+                    }
+                  ]
                 ]
-              ]
+              },
+              "default": "void"
             }
           ]
         },
         {
           "name": "count",
-          "type": "li16"
+          "type": "lu16"
         },
         {
           "name": "block_runtime_id",
@@ -2687,10 +2720,25 @@
         {
           "name": "extra",
           "type": [
-            "encapsulated",
+            "switch",
             {
-              "lengthType": "varint",
-              "type": "ItemExtraDataWithoutBlockingTick"
+              "compareTo": "name",
+              "fields": {
+                "minecraft:shield": [
+                  "encapsulated",
+                  {
+                    "lengthType": "varint",
+                    "type": "ItemExtraDataWithBlockingTick"
+                  }
+                ]
+              },
+              "default": [
+                "encapsulated",
+                {
+                  "lengthType": "varint",
+                  "type": "ItemExtraDataWithoutBlockingTick"
+                }
+              ]
             }
           ]
         }
@@ -3126,7 +3174,10 @@
                                   },
                                   {
                                     "name": "filtered_custom_name",
-                                    "type": "string"
+                                    "type": [
+                                      "option",
+                                      "string"
+                                    ]
                                   },
                                   {
                                     "name": "durability_correction",
@@ -3448,17 +3499,23 @@
         {
           "name": "items",
           "type": [
-            "container",
-            [
-              {
-                "name": "network_id",
-                "type": "zigzag32"
-              },
-              {
-                "name": "count",
-                "type": "zigzag32"
-              }
-            ]
+            "array",
+            {
+              "countType": "varint",
+              "type": [
+                "container",
+                [
+                  {
+                    "name": "network_id",
+                    "type": "zigzag32"
+                  },
+                  {
+                    "name": "count",
+                    "type": "zigzag32"
+                  }
+                ]
+              ]
+            }
           ]
         }
       ]
@@ -5489,7 +5546,7 @@
           "name": "dynamic_container_id",
           "type": [
             "option",
-            "u32"
+            "lu32"
           ]
         }
       ]
@@ -11369,19 +11426,19 @@
         },
         {
           "name": "size",
-          "type": "varint"
+          "type": "zigzag32"
         },
         {
           "name": "trade_tier",
-          "type": "varint"
+          "type": "zigzag32"
         },
         {
           "name": "villager_unique_id",
-          "type": "varint64"
+          "type": "zigzag64"
         },
         {
           "name": "entity_unique_id",
-          "type": "varint64"
+          "type": "zigzag64"
         },
         {
           "name": "display_name",

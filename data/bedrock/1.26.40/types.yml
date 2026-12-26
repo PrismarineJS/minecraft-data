@@ -969,7 +969,7 @@ EnchantOption:
    held_enchants: Enchant[]varint
    self_enchants: Enchant[]varint
    name: string
-   option_id: zigzag32
+   option_id: varint
 
 Action: zigzag32 =>
    0: start_break
@@ -1056,16 +1056,27 @@ ItemStackRequestInstanceDescriptor:
    type: varint =>
       0: invalid
       1: name
+      2: molang
+      3: item_tag
    # The descriptor kind again, as a byte.
    legacy_type: u8
+   name: type ?
+      if name: string
+      default: void
    _: type ?
-      if invalid: void
-      default:
-         name: string
+      if name:
          metadata: zigzag32
-   count: li16
+      if molang:
+         expression: string
+         version: li16
+      if item_tag:
+         tag: string
+      default: void
+   count: lu16
    block_runtime_id: varint
-   extra: '["encapsulated", { "lengthType": "varint", "type": "ItemExtraDataWithoutBlockingTick" }]'
+   extra: name ?
+      if minecraft:shield: '["encapsulated", { "lengthType": "varint", "type": "ItemExtraDataWithBlockingTick" }]'
+      default: '["encapsulated", { "lengthType": "varint", "type": "ItemExtraDataWithoutBlockingTick" }]'
 
 # ItemStackRequest is sent by the client to change item stacks in an inventory. It is essentially a
 # replacement of the InventoryTransaction packet added in 1.16 for inventory specific actions, such as moving
@@ -1291,7 +1302,7 @@ ItemStackResponses: []varint
          custom_name: string
          # FilteredCustomName is a filtered version of CustomName with all the profanity removed. The client will
          # use this over CustomName if this field is not empty and they have the "Filter Profanity" setting enabled.
-         filtered_custom_name: string
+         filtered_custom_name?: string
          # DurabilityCorrection is the current durability of the item stack. This durability will be shown
          # client-side after the response is sent to the client.
          durability_correction: zigzag32
@@ -1484,7 +1495,7 @@ TransitionType: =>
 
 MaterialReducer:
    mix: zigzag32
-   items:
+   items: []varint
       network_id: zigzag32
       count: zigzag32
 
@@ -2848,7 +2859,7 @@ DisconnectFailReason: zigzag32 =>
 
 FullContainerName:
    container_id: ContainerSlotType
-   dynamic_container_id?: u32
+   dynamic_container_id?: lu32
 
 MovementEffectType: varint =>
    -1: invalid

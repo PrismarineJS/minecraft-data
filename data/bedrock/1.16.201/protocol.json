@@ -879,15 +879,6 @@
                               }
                             ]
                           ],
-                          "creative": [
-                            "container",
-                            [
-                              {
-                                "name": "inventory_id",
-                                "type": "varint"
-                              }
-                            ]
-                          ],
                           "world_interaction": [
                             "container",
                             [
@@ -1266,7 +1257,7 @@
                         },
                         {
                           "name": "network_id",
-                          "type": "zigzag32"
+                          "type": "varint"
                         }
                       ]
                     ],
@@ -1311,7 +1302,7 @@
                         },
                         {
                           "name": "network_id",
-                          "type": "zigzag32"
+                          "type": "varint"
                         }
                       ]
                     ],
@@ -1356,7 +1347,7 @@
                         },
                         {
                           "name": "network_id",
-                          "type": "zigzag32"
+                          "type": "varint"
                         }
                       ]
                     ],
@@ -1415,7 +1406,7 @@
                         },
                         {
                           "name": "network_id",
-                          "type": "zigzag32"
+                          "type": "varint"
                         }
                       ]
                     ],
@@ -1474,7 +1465,7 @@
                         },
                         {
                           "name": "network_id",
-                          "type": "zigzag32"
+                          "type": "varint"
                         }
                       ]
                     ],
@@ -1525,7 +1516,7 @@
                         },
                         {
                           "name": "network_id",
-                          "type": "zigzag32"
+                          "type": "varint"
                         }
                       ]
                     ]
@@ -2014,7 +2005,7 @@
             },
             {
               "name": "option_id",
-              "type": "zigzag32"
+              "type": "varint"
             }
           ]
         ]
@@ -2217,10 +2208,6 @@
                                   {
                                     "name": "recipe_network_id",
                                     "type": "varint"
-                                  },
-                                  {
-                                    "name": "times_crafted",
-                                    "type": "u8"
                                   }
                                 ]
                               ],
@@ -2302,57 +2289,74 @@
             },
             {
               "name": "request_id",
-              "type": "varint"
+              "type": "zigzag32"
             },
             {
-              "name": "containers",
+              "anon": true,
               "type": [
-                "array",
+                "switch",
                 {
-                  "countType": "varint",
-                  "type": [
-                    "container",
-                    [
-                      {
-                        "name": "container_id",
-                        "type": "u8"
-                      },
-                      {
-                        "name": "slots",
-                        "type": [
-                          "array",
-                          {
-                            "countType": "varint",
-                            "type": [
-                              "container",
-                              [
-                                {
-                                  "name": "slot",
-                                  "type": "u8"
-                                },
-                                {
-                                  "name": "hotbar_slot",
-                                  "type": "u8"
-                                },
-                                {
-                                  "name": "count",
-                                  "type": "u8"
-                                },
-                                {
-                                  "name": "item_stack_id",
-                                  "type": "varint"
-                                },
-                                {
-                                  "name": "custom_name",
-                                  "type": "string"
-                                }
+                  "compareTo": "result",
+                  "fields": {
+                    "0": [
+                      "container",
+                      [
+                        {
+                          "name": "containers",
+                          "type": [
+                            "array",
+                            {
+                              "countType": "varint",
+                              "type": [
+                                "container",
+                                [
+                                  {
+                                    "name": "container_id",
+                                    "type": "u8"
+                                  },
+                                  {
+                                    "name": "slots",
+                                    "type": [
+                                      "array",
+                                      {
+                                        "countType": "varint",
+                                        "type": [
+                                          "container",
+                                          [
+                                            {
+                                              "name": "slot",
+                                              "type": "u8"
+                                            },
+                                            {
+                                              "name": "hotbar_slot",
+                                              "type": "u8"
+                                            },
+                                            {
+                                              "name": "count",
+                                              "type": "u8"
+                                            },
+                                            {
+                                              "name": "item_stack_id",
+                                              "type": "zigzag32"
+                                            },
+                                            {
+                                              "name": "custom_name",
+                                              "type": "string"
+                                            }
+                                          ]
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
                               ]
-                            ]
-                          }
-                        ]
-                      }
+                            }
+                          ]
+                        }
+                      ]
                     ]
-                  ]
+                  },
+                  "default": "void"
                 }
               ]
             }
@@ -4476,7 +4480,7 @@
                 "22": "stop_swimming",
                 "23": "start_spin_attack",
                 "24": "stop_spin_attack",
-                "25": "ineract_block"
+                "25": "interact_block"
               }
             }
           ]
@@ -5765,19 +5769,19 @@
         },
         {
           "name": "size",
-          "type": "varint"
+          "type": "zigzag32"
         },
         {
           "name": "trade_tier",
-          "type": "varint"
+          "type": "zigzag32"
         },
         {
           "name": "villager_unique_id",
-          "type": "varint64"
+          "type": "zigzag64"
         },
         {
           "name": "entity_unique_id",
-          "type": "varint64"
+          "type": "zigzag64"
         },
         {
           "name": "display_name",
@@ -7090,7 +7094,25 @@
       [
         {
           "name": "items",
-          "type": "ItemStacks"
+          "type": [
+            "array",
+            {
+              "countType": "varint",
+              "type": [
+                "container",
+                [
+                  {
+                    "name": "runtime_id",
+                    "type": "varint"
+                  },
+                  {
+                    "name": "item",
+                    "type": "Item"
+                  }
+                ]
+              ]
+            }
+          ]
         }
       ]
     ],

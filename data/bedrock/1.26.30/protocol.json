@@ -2881,7 +2881,7 @@
         },
         {
           "name": "option_id",
-          "type": "zigzag32"
+          "type": "varint"
         }
       ]
     ],
@@ -3236,7 +3236,7 @@
                             [
                               {
                                 "name": "recipe_network_id",
-                                "type": "varint"
+                                "type": "zigzag32"
                               },
                               {
                                 "name": "times_crafted",
@@ -3244,7 +3244,7 @@
                               },
                               {
                                 "name": "cost",
-                                "type": "varint"
+                                "type": "zigzag32"
                               }
                             ]
                           ],
@@ -3742,17 +3742,23 @@
         {
           "name": "items",
           "type": [
-            "container",
-            [
-              {
-                "name": "network_id",
-                "type": "zigzag32"
-              },
-              {
-                "name": "count",
-                "type": "zigzag32"
-              }
-            ]
+            "array",
+            {
+              "countType": "varint",
+              "type": [
+                "container",
+                [
+                  {
+                    "name": "network_id",
+                    "type": "zigzag32"
+                  },
+                  {
+                    "name": "count",
+                    "type": "zigzag32"
+                  }
+                ]
+              ]
+            }
           ]
         }
       ]
@@ -5684,7 +5690,7 @@
           "name": "dynamic_container_id",
           "type": [
             "option",
-            "u32"
+            "lu32"
           ]
         }
       ]
@@ -11378,19 +11384,19 @@
         },
         {
           "name": "size",
-          "type": "varint"
+          "type": "zigzag32"
         },
         {
           "name": "trade_tier",
-          "type": "varint"
+          "type": "zigzag32"
         },
         {
           "name": "villager_unique_id",
-          "type": "varint64"
+          "type": "zigzag64"
         },
         {
           "name": "entity_unique_id",
-          "type": "varint64"
+          "type": "zigzag64"
         },
         {
           "name": "display_name",

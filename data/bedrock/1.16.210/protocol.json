@@ -1221,7 +1221,7 @@
       [
         {
           "name": "stack_id",
-          "type": "varint"
+          "type": "zigzag32"
         },
         {
           "name": "item",
@@ -2154,7 +2154,7 @@
             },
             {
               "name": "option_id",
-              "type": "zigzag32"
+              "type": "varint"
             }
           ]
         ]
@@ -2407,10 +2407,6 @@
                               {
                                 "name": "recipe_network_id",
                                 "type": "varint"
-                              },
-                              {
-                                "name": "times_crafted",
-                                "type": "u8"
                               }
                             ]
                           ],
@@ -2499,7 +2495,7 @@
             },
             {
               "name": "request_id",
-              "type": "varint"
+              "type": "zigzag32"
             },
             {
               "anon": true,
@@ -2547,7 +2543,7 @@
                                             },
                                             {
                                               "name": "item_stack_id",
-                                              "type": "varint"
+                                              "type": "zigzag32"
                                             },
                                             {
                                               "name": "custom_name",
@@ -6088,19 +6084,19 @@
         },
         {
           "name": "size",
-          "type": "varint"
+          "type": "zigzag32"
         },
         {
           "name": "trade_tier",
-          "type": "varint"
+          "type": "zigzag32"
         },
         {
           "name": "villager_unique_id",
-          "type": "varint64"
+          "type": "zigzag64"
         },
         {
           "name": "entity_unique_id",
-          "type": "varint64"
+          "type": "zigzag64"
         },
         {
           "name": "display_name",
@@ -7595,7 +7591,25 @@
       [
         {
           "name": "items",
-          "type": "ItemStacks"
+          "type": [
+            "array",
+            {
+              "countType": "varint",
+              "type": [
+                "container",
+                [
+                  {
+                    "name": "stack_id",
+                    "type": "varint"
+                  },
+                  {
+                    "name": "item",
+                    "type": "Item"
+                  }
+                ]
+              ]
+            }
+          ]
         }
       ]
     ],

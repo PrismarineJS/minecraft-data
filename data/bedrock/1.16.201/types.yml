@@ -330,7 +330,7 @@ Transaction:
          100: craft_slot
          99999: craft
       _: source_type?
-         if container or creative:
+         if container:
             inventory_id: varint
          if world_interaction:
             flags: varint
@@ -474,7 +474,7 @@ Recipes: []varint
          uuid: uuid
          block: string
          priority: zigzag32
-         network_id: zigzag32
+         network_id: varint
       if shaped or shaped_chemistry:
          recipe_id: LatinString
          width: zigzag32
@@ -487,7 +487,7 @@ Recipes: []varint
          uuid: uuid
          block: string
          priority: zigzag32
-         network_id: zigzag32
+         network_id: varint
       if furnace:
          input_id: zigzag32
          output: Item
@@ -499,7 +499,7 @@ Recipes: []varint
          block: string
       if multi:
          uuid: uuid
-         network_id: zigzag32
+         network_id: varint
 
 SkinImage:
    width: li32
@@ -596,7 +596,7 @@ EnchantOptions: []varint
    held_enchants: Enchant[]varint
    self_enchants: Enchant[]varint
    name: string
-   option_id: zigzag32
+   option_id: varint
 
 
 StackRequestSlotInfo:
@@ -709,7 +709,6 @@ ItemStackRequests: []varint
             # RecipeNetworkID is the network ID of the recipe that is about to be crafted. This network ID matches
             # one of the recipes sent in the CraftingData packet, where each of the recipes have a RecipeNetworkID as
             recipe_network_id: varint
-            times_crafted: u8
          if craft_creative:
             # CreativeItemNetworkID is the network ID of the creative item that is being created. This is one of the
             # creative item network IDs sent in the CreativeContent packet.
@@ -730,15 +729,18 @@ ItemStackRequests: []varint
 
 ItemStackResponses: []varint
    result: u8
-   request_id: varint
-   containers: []varint
-      container_id: u8
-      slots: []varint
-         slot: u8
-         hotbar_slot: u8
-         count: u8
-         item_stack_id: varint
-         custom_name: string
+   request_id: zigzag32
+   _: result ?
+      if 0:
+         containers: []varint
+            container_id: u8
+            slots: []varint
+               slot: u8
+               hotbar_slot: u8
+               count: u8
+               item_stack_id: zigzag32
+               custom_name: string
+      default: void
 
 ItemComponentList: []varint
    # Name is the name of the item, which is a name like 'minecraft:stick'.
