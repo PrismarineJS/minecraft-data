@@ -24477,7 +24477,7 @@
                           "parser": "minecraft:float",
                           "modifier": {
                             "max": 1000.0,
-                            "min": 1e-05
+                            "min": 1.0E-5
                           }
                         },
                         "children": []
@@ -24592,7 +24592,7 @@
                   "parser": "minecraft:float",
                   "modifier": {
                     "max": 1000.0,
-                    "min": 1e-05
+                    "min": 1.0E-5
                   }
                 },
                 "children": []
@@ -25213,8 +25213,8 @@
                 "parser": {
                   "parser": "minecraft:double",
                   "modifier": {
-                    "max": 59999968.0,
-                    "min": -59999968.0
+                    "max": 5.9999968E7,
+                    "min": -5.9999968E7
                   }
                 },
                 "children": [
@@ -25327,8 +25327,8 @@
                 "parser": {
                   "parser": "minecraft:double",
                   "modifier": {
-                    "max": 59999968.0,
-                    "min": -59999968.0
+                    "max": 5.9999968E7,
+                    "min": -5.9999968E7
                   }
                 },
                 "children": [
@@ -25419,19 +25419,33 @@
         "players_only": true,
         "single_result": false
       },
-      "examples": []
+      "examples": [
+        "Player",
+        "0123",
+        "@e",
+        "@e[type=creeper]",
+        "dd12be42-52a9-4a91-a8a1-11c01849e498"
+      ]
     },
     {
       "parser": "minecraft:resource",
       "modifier": {
         "registry": "minecraft:advancement"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012"
+      ]
     },
     {
       "parser": "minecraft:greedy_string",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "word",
+        "words with spaces",
+        "\"and symbols\""
+      ]
     },
     {
       "parser": "minecraft:entity",
@@ -25439,24 +25453,45 @@
         "players_only": false,
         "single_result": true
       },
-      "examples": []
+      "examples": [
+        "Player",
+        "0123",
+        "@e",
+        "@e[type=creeper]",
+        "dd12be42-52a9-4a91-a8a1-11c01849e498"
+      ]
     },
     {
       "parser": "minecraft:resource",
       "modifier": {
         "registry": "minecraft:attribute"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012"
+      ]
     },
     {
       "parser": "minecraft:double",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "0",
+        "1.2",
+        ".5",
+        "-1",
+        "-.5",
+        "-1234.56"
+      ]
     },
     {
       "parser": "minecraft:resource_location",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012"
+      ]
     },
     {
       "parser": "minecraft:game_profile",
@@ -25465,26 +25500,35 @@
         "Player",
         "0123",
         "dd12be42-52a9-4a91-a8a1-11c01849e498",
-        "@e"
+        "@p"
       ]
     },
     {
       "parser": "minecraft:message",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "Hello world!",
+        "foo",
+        "@e",
+        "Hello @p :)"
+      ]
     },
     {
       "parser": "minecraft:word",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "word",
+        "words_with_underscores"
+      ]
     },
     {
       "parser": "minecraft:component",
       "modifier": null,
       "examples": [
         "\"hello world\"",
+        "'hello world'",
         "\"\"",
-        "\"{\"text\":\"hello world\"}\"",
+        "{text:\"hello world\"}",
         "[\"\"]"
       ]
     },
@@ -25493,28 +25537,45 @@
       "modifier": {
         "min": 1
       },
-      "examples": []
+      "examples": [
+        "0",
+        "123",
+        "-123"
+      ]
     },
     {
       "parser": "minecraft:integer",
       "modifier": {
         "min": 0
       },
-      "examples": []
+      "examples": [
+        "0",
+        "123",
+        "-123"
+      ]
     },
     {
       "parser": "minecraft:bool",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "true",
+        "false"
+      ]
     },
     {
       "parser": "minecraft:item_predicate",
       "modifier": null,
       "examples": [
+        "*",
+        "stick",
         "stick",
         "minecraft:stick",
+        "stick[custom_data={foo:bar}]",
+        "stick[custom_data]",
+        "stick[!custom_data]",
         "#stick",
-        "diamond_sword{ench:[{id:16,lvl:5}]}"
+        "#stick[custom_data={foo:bar}]",
+        "#stick[custom_data~{foo:bar}]"
       ]
     },
     {
@@ -25534,9 +25595,9 @@
       "examples": [
         "stone",
         "minecraft:stone",
+        "wheat[age=0]",
         "#stone",
-        "minecraft:redstone_wire[power=15,north=up,south=side]",
-        "minecraft:furnace[facing=north]{BurnTime:200}"
+        "#stone[foo=bar]{baz:nbt}"
       ]
     },
     {
@@ -25544,11 +25605,7 @@
       "modifier": null,
       "examples": [
         "minecraft:overworld",
-        "minecraft:the_nether",
-        "minecraft:the_end",
-        "overworld",
-        "the_end",
-        "the_nether"
+        "minecraft:the_nether"
       ]
     },
     {
@@ -25556,93 +25613,183 @@
       "modifier": {
         "context": "minecraft:command_compute_position"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012",
+        "{}",
+        "true"
+      ]
     },
     {
       "parser": "minecraft:float",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "0",
+        "1.2",
+        ".5",
+        "-1",
+        "-.5",
+        "-1234.56"
+      ]
     },
     {
       "parser": "minecraft:context_int_provider",
       "modifier": {
         "context": "minecraft:command_compute_position"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012",
+        "{}",
+        "true"
+      ]
     },
     {
       "parser": "minecraft:context_float_provider",
       "modifier": {
         "context": "minecraft:command_compute_default"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012",
+        "{}",
+        "true"
+      ]
     },
     {
       "parser": "minecraft:context_int_provider",
       "modifier": {
         "context": "minecraft:command_compute_default"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012",
+        "{}",
+        "true"
+      ]
     },
     {
       "parser": "minecraft:context_float_provider",
       "modifier": {
         "context": "minecraft:command_compute_entity"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012",
+        "{}",
+        "true"
+      ]
     },
     {
       "parser": "minecraft:context_int_provider",
       "modifier": {
         "context": "minecraft:command_compute_entity"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012",
+        "{}",
+        "true"
+      ]
     },
     {
       "parser": "minecraft:float",
       "modifier": {
         "min": 0.0
       },
-      "examples": []
+      "examples": [
+        "0",
+        "1.2",
+        ".5",
+        "-1",
+        "-.5",
+        "-1234.56"
+      ]
     },
     {
       "parser": "minecraft:resource",
       "modifier": {
         "registry": "minecraft:damage_type"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012"
+      ]
     },
     {
       "parser": "minecraft:vec3",
       "modifier": {
         "auto_center": true
       },
-      "examples": []
+      "examples": [
+        "0 0 0",
+        "~ ~ ~",
+        "^ ^ ^",
+        "^1 ^ ^-5",
+        "0.1 -0.5 .9",
+        "~0.5 ~1 ~-5"
+      ]
     },
     {
       "parser": "minecraft:nbt_path",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "foo",
+        "foo.bar",
+        "foo[0]",
+        "[0]",
+        "[]",
+        "{foo:bar}"
+      ]
     },
     {
       "parser": "minecraft:nbt_compound_tag",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "{}",
+        "{foo:bar}"
+      ]
     },
     {
       "parser": "minecraft:integer",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "0",
+        "123",
+        "-123"
+      ]
     },
     {
       "parser": "minecraft:nbt_tag",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "0",
+        "0b",
+        "0l",
+        "0.0",
+        "\"foo\"",
+        "{foo:bar}",
+        "[0]",
+        "[]",
+        "{}",
+        "true"
+      ]
     },
     {
       "parser": "minecraft:quoted_string",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "\"quoted phrase\"",
+        "word",
+        "\"\""
+      ]
     },
     {
       "parser": "minecraft:function",
@@ -25656,12 +25803,21 @@
     {
       "parser": "minecraft:gamemode",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "survival",
+        "creative"
+      ]
     },
     {
       "parser": "minecraft:dialog",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012",
+        "{}",
+        "true"
+      ]
     },
     {
       "parser": "minecraft:entity",
@@ -25669,14 +25825,26 @@
         "players_only": false,
         "single_result": false
       },
-      "examples": []
+      "examples": [
+        "Player",
+        "0123",
+        "@e",
+        "@e[type=creeper]",
+        "dd12be42-52a9-4a91-a8a1-11c01849e498"
+      ]
     },
     {
       "parser": "minecraft:resource_or_tag",
       "modifier": {
         "registry": "minecraft:mob_effect"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012",
+        "#skeletons",
+        "#minecraft:skeletons"
+      ]
     },
     {
       "parser": "minecraft:integer",
@@ -25684,7 +25852,11 @@
         "max": 255,
         "min": 0
       },
-      "examples": []
+      "examples": [
+        "0",
+        "123",
+        "-123"
+      ]
     },
     {
       "parser": "minecraft:integer",
@@ -25692,19 +25864,30 @@
         "max": 1000000,
         "min": 1
       },
-      "examples": []
+      "examples": [
+        "0",
+        "123",
+        "-123"
+      ]
     },
     {
       "parser": "minecraft:resource",
       "modifier": {
         "registry": "minecraft:enchantment"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012"
+      ]
     },
     {
       "parser": "minecraft:swizzle",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "xyz",
+        "x"
+      ]
     },
     {
       "parser": "minecraft:entity_anchor",
@@ -25719,33 +25902,63 @@
       "modifier": {
         "registry": "minecraft:worldgen/biome"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012",
+        "#skeletons",
+        "#minecraft:skeletons"
+      ]
     },
     {
       "parser": "minecraft:slot_source",
       "modifier": {
         "context": "minecraft:command_slot_source"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012",
+        "{}",
+        "true",
+        "container.*",
+        "container.5",
+        "weapon"
+      ]
     },
     {
       "parser": "minecraft:loot_predicate",
       "modifier": {
         "context": "minecraft:command_predicate"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012",
+        "{}",
+        "true"
+      ]
     },
     {
       "parser": "minecraft:score_holder",
       "modifier": {
         "multiple": false
       },
-      "examples": []
+      "examples": [
+        "Player",
+        "0123",
+        "*",
+        "@e"
+      ]
     },
     {
       "parser": "minecraft:objective",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "foo",
+        "012",
+        "foo_bar"
+      ]
     },
     {
       "parser": "minecraft:int_range",
@@ -25761,31 +25974,53 @@
     {
       "parser": "minecraft:float_range",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "0..5.2",
+        "0",
+        "-5.4",
+        "-100.76..",
+        "..100"
+      ]
     },
     {
       "parser": "minecraft:heightmap",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "world_surface",
+        "ocean_floor"
+      ]
     },
     {
       "parser": "minecraft:rotation",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "0 0",
+        "~ ~",
+        "~-5 ~5"
+      ]
     },
     {
       "parser": "minecraft:score_holder",
       "modifier": {
         "multiple": true
       },
-      "examples": []
+      "examples": [
+        "Player",
+        "0123",
+        "*",
+        "@e"
+      ]
     },
     {
       "parser": "minecraft:resource",
       "modifier": {
         "registry": "minecraft:entity_type"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012"
+      ]
     },
     {
       "parser": "minecraft:entity",
@@ -25793,12 +26028,20 @@
         "players_only": true,
         "single_result": true
       },
-      "examples": []
+      "examples": [
+        "Player",
+        "0123",
+        "@e",
+        "@e[type=creeper]",
+        "dd12be42-52a9-4a91-a8a1-11c01849e498"
+      ]
     },
     {
       "parser": "minecraft:uuid",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "dd12be42-52a9-4a91-a8a1-11c01849e498"
+      ]
     },
     {
       "parser": "minecraft:block_state",
@@ -25806,8 +26049,8 @@
       "examples": [
         "stone",
         "minecraft:stone",
-        "minecraft:redstone_wire[power=15,north=up,south=side]",
-        "minecraft:furnace[facing=north]{BurnTime:200}"
+        "wheat[age=0]",
+        "stone{bar:baz}"
       ]
     },
     {
@@ -25815,7 +26058,11 @@
       "modifier": {
         "registry": "minecraft:worldgen/biome"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012"
+      ]
     },
     {
       "parser": "minecraft:column_pos",
@@ -25833,7 +26080,11 @@
       "modifier": {
         "min": -1
       },
-      "examples": []
+      "examples": [
+        "0",
+        "123",
+        "-123"
+      ]
     },
     {
       "parser": "minecraft:integer",
@@ -25841,7 +26092,11 @@
         "max": 1000,
         "min": 1
       },
-      "examples": []
+      "examples": [
+        "0",
+        "123",
+        "-123"
+      ]
     },
     {
       "parser": "minecraft:integer",
@@ -25849,19 +26104,33 @@
         "max": 8,
         "min": 0
       },
-      "examples": []
+      "examples": [
+        "0",
+        "123",
+        "-123"
+      ]
     },
     {
       "parser": "minecraft:item_stack",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "stick",
+        "minecraft:stick",
+        "stick[damage=0]"
+      ]
     },
     {
       "parser": "minecraft:loot_modifier",
       "modifier": {
         "context": "minecraft:command_modifier"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012",
+        "{}",
+        "true"
+      ]
     },
     {
       "parser": "minecraft:integer",
@@ -25869,64 +26138,116 @@
         "max": 99,
         "min": 1
       },
-      "examples": []
+      "examples": [
+        "0",
+        "123",
+        "-123"
+      ]
     },
     {
       "parser": "minecraft:resource_or_tag",
       "modifier": {
         "registry": "minecraft:point_of_interest_type"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012",
+        "#skeletons",
+        "#minecraft:skeletons"
+      ]
     },
     {
       "parser": "minecraft:resource_or_tag",
       "modifier": {
         "registry": "minecraft:worldgen/structure"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012",
+        "#skeletons",
+        "#minecraft:skeletons"
+      ]
     },
     {
       "parser": "minecraft:loot_table",
       "modifier": {
         "context": "minecraft:fishing"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012",
+        "{}",
+        "true"
+      ]
     },
     {
       "parser": "minecraft:loot_table",
       "modifier": {
         "context": "minecraft:chest"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012",
+        "{}",
+        "true"
+      ]
     },
     {
       "parser": "minecraft:item_slot",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "container.5",
+        "weapon"
+      ]
     },
     {
       "parser": "minecraft:particle",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "angry_villager",
+        "minecraft:angry_villager",
+        "block{block_state:dirt}"
+      ]
     },
     {
       "parser": "minecraft:vec3",
       "modifier": {
         "auto_center": false
       },
-      "examples": []
+      "examples": [
+        "0 0 0",
+        "~ ~ ~",
+        "^ ^ ^",
+        "^1 ^ ^-5",
+        "0.1 -0.5 .9",
+        "~0.5 ~1 ~-5"
+      ]
     },
     {
       "parser": "minecraft:feature",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012",
+        "{}",
+        "true"
+      ]
     },
     {
       "parser": "minecraft:resource",
       "modifier": {
         "registry": "minecraft:worldgen/template_pool"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012"
+      ]
     },
     {
       "parser": "minecraft:integer",
@@ -25934,24 +26255,38 @@
         "max": 20,
         "min": 1
       },
-      "examples": []
+      "examples": [
+        "0",
+        "123",
+        "-123"
+      ]
     },
     {
       "parser": "minecraft:resource",
       "modifier": {
         "registry": "minecraft:worldgen/structure"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012"
+      ]
     },
     {
       "parser": "minecraft:template_rotation",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "none",
+        "clockwise_90"
+      ]
     },
     {
       "parser": "minecraft:template_mirror",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "none",
+        "left_right"
+      ]
     },
     {
       "parser": "minecraft:float",
@@ -25959,7 +26294,14 @@
         "max": 1.0,
         "min": 0.0
       },
-      "examples": []
+      "examples": [
+        "0",
+        "1.2",
+        ".5",
+        "-1",
+        "-.5",
+        "-1234.56"
+      ]
     },
     {
       "parser": "minecraft:float",
@@ -25967,7 +26309,14 @@
         "max": 2.0,
         "min": 0.0
       },
-      "examples": []
+      "examples": [
+        "0",
+        "1.2",
+        ".5",
+        "-1",
+        "-.5",
+        "-1234.56"
+      ]
     },
     {
       "parser": "minecraft:integer",
@@ -25975,84 +26324,150 @@
         "max": 65535,
         "min": 0
       },
-      "examples": []
+      "examples": [
+        "0",
+        "123",
+        "-123"
+      ]
     },
     {
       "parser": "minecraft:resource",
       "modifier": {
         "registry": "minecraft:recipe"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012"
+      ]
     },
     {
       "parser": "minecraft:time",
       "modifier": {
         "min": 0
       },
-      "examples": []
+      "examples": [
+        "0d",
+        "0s",
+        "0t",
+        "0"
+      ]
     },
     {
       "parser": "minecraft:objective_criteria",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "dummy",
+        "teamkill.red",
+        "minecraft.mined:minecraft.dirt"
+      ]
     },
     {
       "parser": "minecraft:style",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "{bold: true}",
+        "{color: 'red'}",
+        "{}"
+      ]
     },
     {
       "parser": "minecraft:scoreboard_slot",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "sidebar",
+        "sidebar.team.red"
+      ]
     },
     {
       "parser": "minecraft:operation",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "=",
+        "+=",
+        "-=",
+        "*=",
+        "/=",
+        "%=",
+        "<",
+        ">",
+        "><"
+      ]
     },
     {
       "parser": "minecraft:vec2",
       "modifier": {
         "auto_center": true
       },
-      "examples": []
+      "examples": [
+        "0 0",
+        "~ ~",
+        "0.1 -0.5",
+        "~1 ~-2",
+        "^ ^",
+        "^1 ^2"
+      ]
     },
     {
       "parser": "minecraft:float",
       "modifier": {
         "min": 1.0
       },
-      "examples": []
+      "examples": [
+        "0",
+        "1.2",
+        ".5",
+        "-1",
+        "-.5",
+        "-1234.56"
+      ]
     },
     {
       "parser": "minecraft:swing_animation",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "whack",
+        "stab"
+      ]
     },
     {
       "parser": "minecraft:time",
       "modifier": {
         "min": 1
       },
-      "examples": []
+      "examples": [
+        "0d",
+        "0s",
+        "0t",
+        "0"
+      ]
     },
     {
       "parser": "minecraft:team",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "foo",
+        "123"
+      ]
     },
     {
       "parser": "minecraft:team_color",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "red",
+        "green"
+      ]
     },
     {
       "parser": "minecraft:resource_selector",
       "modifier": {
         "registry": "minecraft:test_instance"
       },
-      "examples": []
+      "examples": [
+        "minecraft:*",
+        "*:asset",
+        "*"
+      ]
     },
     {
       "parser": "minecraft:integer",
@@ -26060,7 +26475,11 @@
         "max": 3,
         "min": 0
       },
-      "examples": []
+      "examples": [
+        "0",
+        "123",
+        "-123"
+      ]
     },
     {
       "parser": "minecraft:float",
@@ -26068,34 +26487,61 @@
         "max": 10000.0,
         "min": 1.0
       },
-      "examples": []
+      "examples": [
+        "0",
+        "1.2",
+        ".5",
+        "-1",
+        "-.5",
+        "-1234.56"
+      ]
     },
     {
       "parser": "minecraft:time",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "0d",
+        "0s",
+        "0t",
+        "0"
+      ]
     },
     {
       "parser": "minecraft:resource",
       "modifier": {
         "registry": "minecraft:world_clock"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012"
+      ]
     },
     {
       "parser": "minecraft:resource",
       "modifier": {
         "registry": "minecraft:timeline"
       },
-      "examples": []
+      "examples": [
+        "foo",
+        "foo:bar",
+        "012"
+      ]
     },
     {
       "parser": "minecraft:float",
       "modifier": {
         "max": 1000.0,
-        "min": 1e-05
+        "min": 1.0E-5
       },
-      "examples": []
+      "examples": [
+        "0",
+        "1.2",
+        ".5",
+        "-1",
+        "-.5",
+        "-1234.56"
+      ]
     },
     {
       "parser": "minecraft:integer",
@@ -26103,20 +26549,34 @@
         "max": 65535,
         "min": 1
       },
-      "examples": []
+      "examples": [
+        "0",
+        "123",
+        "-123"
+      ]
     },
     {
       "parser": "minecraft:hex_color",
       "modifier": null,
-      "examples": []
+      "examples": [
+        "F00",
+        "FF0000"
+      ]
     },
     {
       "parser": "minecraft:double",
       "modifier": {
-        "max": 59999968.0,
-        "min": -59999968.0
+        "max": 5.9999968E7,
+        "min": -5.9999968E7
       },
-      "examples": []
+      "examples": [
+        "0",
+        "1.2",
+        ".5",
+        "-1",
+        "-.5",
+        "-1234.56"
+      ]
     }
   ]
 }

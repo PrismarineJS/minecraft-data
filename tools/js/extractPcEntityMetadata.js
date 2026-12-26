@@ -27,12 +27,21 @@ function prepLines (raw) {
 }
 
 /**
- * Read entity types from the client EntityType.java and return mappings.
+ * Read entity types from the client EntityType.java (EntityTypes.java from 26.2) and return mappings.
  * @param {string} versionDir
  * @returns {[Record<string,string>, Record<string,string>]}
  */
 function getEntityTypes (versionDir) {
-  const entityTypes = fs.readFileSync(`${versionDir}/client/net/minecraft/world/entity/EntityType.java`, 'utf8')
+  const dir = `${versionDir}/client/net/minecraft/world/entity`
+  // From 26.2 the registrations live in EntityTypes.java and name each type through an EntityTypeIds constant:
+  //   ALLAY = register(EntityTypeIds.ALLAY, ...), with EntityTypeIds.ALLAY = create("allay")
+  const ids = {}
+  if (fs.existsSync(`${dir}/EntityTypeIds.java`)) {
+    for (const [, constant, name] of fs.readFileSync(`${dir}/EntityTypeIds.java`, 'utf8').matchAll(/ ([A-Z0-9_]+) = create\("([a-z0-9_]+)"\)/g)) {
+      ids[constant] = name
+    }
+  }
+  const entityTypes = fs.readFileSync(`${dir}/${fs.existsSync(`${dir}/EntityTypes.java`) ? 'EntityTypes' : 'EntityType'}.java`, 'utf8')
   const entityTypesLines = prepLines(entityTypes)
   const classNameTo = {}
   const nameToClass = {}
@@ -40,14 +49,16 @@ function getEntityTypes (versionDir) {
     if (line.includes('= register(')) {
       // Given the line: public static final EntityType<Allay> ALLAY = register( "allay", EntityType.Builder.<Allay>of(Allay::new, MobCategory.CREATURE).sized(0.35F, 0.6F).clientTrackingRange(8).updateInterval(2) );
       // we extract Allay and "allay"
-      const regex = line.match(/EntityType<(.*)> (.*) = register\(\W*"([a-z0-9_]+)"/)
+      const regex = line.match(/EntityType<(.*)> (.*) = register\(\W*(?:"([a-z0-9_]+)"|EntityTypeIds\.([A-Z0-9_]+))/)
       if (regex) {
-        const [, type, , name] = regex
+        const [, type, , literal, idConstant] = regex
+        const name = literal ?? ids[idConstant]
         classNameTo[type] = name
         nameToClass[name] = type
       }
     }
   }
+  if (!Object.keys(nameToClass).length) throw new Error(`No entity types found in ${dir}`)
   return [classNameTo, nameToClass]
 }
 
